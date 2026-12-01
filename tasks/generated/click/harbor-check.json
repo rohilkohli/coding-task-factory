@@ -1,8 +1,13 @@
 {
-  "tasks": 12,
-  "passed": 12,
+  "tasks": 18,
+  "passed": 18,
   "results": {
     "click-bug-make-default-short-help-751aba": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
+    "click-bug-make-default-short-help-751aba-issue": {
       "oracle": 1,
       "nop": 0,
       "ok": true
@@ -12,7 +17,17 @@
       "nop": 0,
       "ok": true
     },
+    "click-bug-progressbar-make-step-136663-issue": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
     "click-bug-usageerror-show-eecb2f": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
+    "click-bug-usageerror-show-eecb2f-issue": {
       "oracle": 1,
       "nop": 0,
       "ok": true
@@ -37,12 +52,27 @@
       "nop": 0,
       "ok": true
     },
+    "click-multi-format-pos-resolve-incomplete-02fc06-issue": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
     "click-multi-init-eta-format-message-dc9e6a": {
       "oracle": 1,
       "nop": 0,
       "ok": true
     },
+    "click-multi-init-eta-format-message-dc9e6a-issue": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
     "click-multi-wrap-chunks-normalize-choice-da1e60": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
+    "click-multi-wrap-chunks-normalize-choice-da1e60-issue": {
       "oracle": 1,
       "nop": 0,
       "ok": true

@@ -1,0 +1,13 @@
+# Reference solution as a patch: apply from /app with `git apply solution/solution.diff`
+# (or `patch -p1`). It turns the code the agent receives into the reference code.
+--- a/src/lib_json/json_writer.cpp
++++ b/src/lib_json/json_writer.cpp
+@@ -362,7 +362,7 @@
+     document_ += '{';
+     for (auto it = members.begin(); it != members.end(); ++it) {
+       const String& name = *it;
+-      if (it == members.begin())
++      if (it != members.begin())
+         document_ += ',';
+       document_ += valueToQuotedStringN(name.data(), name.length());
+       document_ += yamlCompatibilityEnabled_ ? ": " : ":";

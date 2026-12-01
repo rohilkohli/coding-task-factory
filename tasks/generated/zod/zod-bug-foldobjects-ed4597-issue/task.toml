@@ -1,0 +1,55 @@
+schema_version = "1.4"
+artifacts = [{ source = "/app/packages/zod/src" }]
+
+[task]
+name = "coding-task-factory/zod-bug-foldobjects-ed4597-issue"
+version = "1.0.0"
+description = "Fix the regression described in a user's bug report"
+authors = []
+keywords = ["typescript", "zod", "bug-fix", "generated", "issue-report"]
+
+[metadata]
+generator = "bug-injection"
+seed = 1
+source_repo = "https://github.com/colinhacks/zod"
+source_commit = "d40c329910436e528d3c26cb1b9179e05abebf05"
+language = "typescript"
+file = "packages/zod/src/v4/core/to-json-schema.ts"
+function = "foldObjects"
+line = 483
+change = "`===` -> `!==`"
+f2p_tests = 3
+p2p_tests = 5542
+adversarial_mutants = 4
+adversarial_killed = 3
+partial_fixes_rejected = 0
+difficulty = "medium"
+difficulty_score = 1
+difficulty_explanation = "Static estimate (score 0): 1 change location(s) in 1 file(s), 1 line(s) to fix or write, 3 failing test(s) as signal. +1: issue report only; the failing tests are hidden and must be reproduced from the report."
+change_locations = 1
+change_files = 1
+change_lines = 1
+category = "bug-fix"
+instruction_style = "issue-report"
+hidden_tests = 3
+symptom_tests = ["src/v4/classic/tests/to-json-schema.test.ts > intersection folding a catchall constrains the sibling's keys too"]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[verifier.environment]
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096

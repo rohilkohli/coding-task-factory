@@ -42,6 +42,7 @@ without human or LLM input:
 | `function-removal` | a function body replaced by a "not implemented" stub; signature and docs kept (for C++, the docs come from the public header) | re-implement the function |
 | `multi-bug` | 2–3 individually validated defects in different functions, preferably different files | find and fix every defect; fixing only some still fails (partial credit reported per defect) |
 | `test-writing` (Python) | a validated defect is injected and **the upstream tests that catch it are removed** | write `/app/regression/test_regression.py` that exposes the defect; graded for *rigor* (below) |
+| `bug-injection` / `multi-bug` with `--issue` | the same validated defects, but the instruction is **a user's bug report** and the failing tests are removed from the agent's copy | reproduce the bug from the report, find the cause and fix it (below) |
 
 Functions and mutation sites are found with each language's own parser.
 Python uses `ast`/`tokenize`, TypeScript uses the TypeScript compiler API, and
@@ -71,6 +72,35 @@ Every candidate passes the same gates as the hand-made tasks before it is kept:
    deterministic tar archive, the reference solution, F2P/P2P lists, the
    instruction, a static difficulty score and full provenance in `task.toml`.
 
+**Issue-report tasks read like real bug reports.** A plain bug-fix task lists
+the failing tests. With `--issue`, the factory instead writes the kind of
+report a user would file, built from real evidence and without an LLM:
+
+1. It runs the repository's own grader once on the buggy code and keeps the
+   failure output (pytest's JUnit XML, vitest's JSON report, jsoncpp's
+   test-runner output).
+2. For each defect it picks a failing test that makes a short reproduction:
+   the test's code, or for jsoncpp data tests the JSON document itself.
+3. It writes the report: *steps to reproduce*, *what happens* (the real
+   failure message, with stack frames, library source lines, file paths and
+   memory addresses removed) and *what I expected*. A multi-bug task gets
+   one problem section per defect.
+4. Every fail-to-pass test is removed from the agent's copy of the
+   repository, as if the bug had slipped through untested. The agent cannot
+   simply run the suite to find the failing tests; it has to reproduce the
+   problem from the report. Grading is unchanged: the separate grader runs
+   the full original suite.
+5. A report is rejected if it quotes a changed source line or names a changed
+   source file, because that would give the fix away
+   (*issue-no-reproduction* if no failing test gives a clean reproduction,
+   *issue-tests-not-removable* if a failing test cannot be removed cleanly).
+
+The same seed gives the same defects as the plain run, so most bug-fix tasks
+come in two versions: one with the failing tests listed and one with only a
+bug report. These differ in the work itself (localising from symptoms
+versus starting from known failing tests), not just in the wording. The
+difficulty score adds 1 for the bug-report version.
+
 **Test-writing tasks are graded for rigor, not just fail-to-pass.** The
 agent's test file runs against the correct implementation (it must pass), the
 defective one (it must fail) and the task's hidden plausible-but-wrong
@@ -93,19 +123,19 @@ For example, on a 3-defect task, fixing only one defect gives
 **Rigor certificate.** `factory/certify.py` writes `RIGOR.md`, which checks
 every task for rigor (construction), reliability (evaluation) and
 reproducibility (release) from evidence on disk. It also includes a
-contamination disclosure. All 29 tasks (3 hand-made, 26 generated) currently
+contamination disclosure. All 44 tasks (3 hand-made, 41 generated) currently
 pass every applicable check.
 
 **Validation matrix.** `validation/MATRIX.md` shows, for every task, the three
 states the challenge asks for: the original code passes the target tests, the
 code given to the solver fails them, and the reference solution passes them
 again in Harbor (with the do-nothing agent scoring 0, the rest of the test
-suite still passing and wrong solutions rejected). All 29 tasks pass.
+suite still passing and wrong solutions rejected). All 44 tasks pass.
 
 **Reference solution as a patch.** Every task's `solution/solution.diff` is the
 reference solution as one patch against the code the solver receives.
 `factory/solution_diff.py` applies each patch with `git apply` and checks that
-the result is byte-identical to the reference files (29/29).
+the result is byte-identical to the reference files (44/44).
 
 **Difficulty score.** This is a static, pre-run estimate. Published studies
 find that task difficulty is predicted mainly by patch fragmentation and patch
@@ -127,25 +157,29 @@ runs Harbor's oracle and no-op agents over a generated set, and
 
 ### Generated batch (seed 1), see `tasks/generated/REPORT.md`
 
-- **26 tasks accepted from 221 candidates.** This count includes the
+- **41 tasks accepted from 221 candidates.** This count includes the
   single-bug pools that multi-bug and test-writing tasks are built from.
   Rejections: 42 went undetected, 38 had too few wrong fixes, 35 had weak
   tests, 8 were too broad, 6 failed to build and 5 timed out. Test-writing
   added 5 more: 3 reference tests were not rigorous enough, 1 was invalid
-  and 1 task could be passed by a cheating test.
-- **3 languages:** Python 12, C++ 9, TypeScript 5.
-- **4 kinds:** 8 bug-injection, 8 function-removal, 7 multi-bug (two of
-  them have 3 defects) and 3 test-writing.
-- **Coverage:** 16 source files and 34 distinct functions.
-- **Difficulty (static score):** 6 easy, 11 medium and 9 hard. The first
+  and 1 task could be passed by a cheating test. Bug reports added 4 more:
+  2 had no clean reproduction and 2 had failing tests that could not be
+  removed cleanly.
+- **3 languages:** Python 18, C++ 15, TypeScript 8.
+- **5 kinds:** 8 bug-injection, 8 function-removal, 7 multi-bug (two of
+  them have 3 defects), 3 test-writing and 15 bug-report tasks (8 single
+  bug, 7 multi-bug). 14 of the 15 bug-report tasks share their defects with
+  a plain task, so the same bug appears in both forms.
+- **Coverage:** 18 source files and 36 distinct functions.
+- **Difficulty (static score):** 9 easy, 16 medium and 16 hard. The first
   batch had no hard tasks.
 - **Partial fixes:** every multi-bug task rejects every partial fix. That is
   2 partial fixes for 2-bug tasks and 6 for 3-bug tasks.
 - **Harbor checks:** all tasks pass `harbor lint`, and Harbor's oracle (= 1)
   and no-op (= 0) runs.
 - **Reproducibility:** the same seed gives byte-identical tasks.
-  `repro_check.py` confirmed this for all 12 repo/strategy combinations in
-  the batch (`validation/repro-checks.json`).
+  `repro_check.py` confirmed this for all 20 repo/strategy combinations in
+  the batch, bug-report runs included (`validation/repro-checks.json`).
 
 **Effect of the round-2 improvements**, compared with the first batch:
 
@@ -164,6 +198,7 @@ only needs the generator and the small sample tasks.
 ```bash
 python3 factory/generate.py --repo click --strategy bug-injection --count 5 --seed 1
 python3 factory/generate.py --repo jsoncpp --strategy function-removal --count 5 --seed 1
+python3 factory/generate.py --repo click --strategy bug-injection --count 3 --seed 1 --issue
 python3 factory/harbor_check.py tasks/generated/click
 python3 factory/report.py > tasks/generated/REPORT.md
 ```
@@ -187,6 +222,8 @@ validation/MATRIX.md         original / given / reference validation matrix for 
 RIGOR.md                     rigor certificate for every task
 factory/
   generate.py                the task factory: find, mutate, validate, package
+  issue.py                   issue-report tasks: bug reports from real failure output, hidden tests
+  ts_tests.mjs               finds and removes vitest test blocks (TypeScript compiler API)
   repos.py                   per-repository settings (add a repository here)
   certify.py                 writes RIGOR.md and validation/MATRIX.md from evidence on disk
   solution_diff.py           writes and verifies solution/solution.diff for every task

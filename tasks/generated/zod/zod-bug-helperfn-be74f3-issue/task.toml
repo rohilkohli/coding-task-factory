@@ -1,0 +1,55 @@
+schema_version = "1.4"
+artifacts = [{ source = "/app/packages/zod/src" }]
+
+[task]
+name = "coding-task-factory/zod-bug-helperfn-be74f3-issue"
+version = "1.0.0"
+description = "Fix the regression described in a user's bug report"
+authors = []
+keywords = ["typescript", "zod", "bug-fix", "generated", "issue-report"]
+
+[metadata]
+generator = "bug-injection"
+seed = 1
+source_repo = "https://github.com/colinhacks/zod"
+source_commit = "d40c329910436e528d3c26cb1b9179e05abebf05"
+language = "typescript"
+file = "packages/zod/src/v4/core/compile.ts"
+function = "helperFn"
+line = 731
+change = "`0` -> `1`"
+f2p_tests = 5
+p2p_tests = 5540
+adversarial_mutants = 3
+adversarial_killed = 3
+partial_fixes_rejected = 0
+difficulty = "medium"
+difficulty_score = 1
+difficulty_explanation = "Static estimate (score 0): 1 change location(s) in 1 file(s), 1 line(s) to fix or write, 5 failing test(s) as signal. +1: issue report only; the failing tests are hidden and must be reproduced from the report."
+change_locations = 1
+change_files = 1
+change_lines = 1
+category = "bug-fix"
+instruction_style = "issue-report"
+hidden_tests = 5
+symptom_tests = ['src/v4/core/tests/compile-differential.test.ts > superRefine adds issues']
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[verifier.environment]
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096

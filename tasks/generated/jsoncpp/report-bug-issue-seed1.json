@@ -1,0 +1,383 @@
+{
+  "repo": "jsoncpp",
+  "strategy": "bug-injection",
+  "seed": 1,
+  "count_requested": 3,
+  "candidates_tried": 20,
+  "accepted": 3,
+  "funnel": {
+    "accepted": 3,
+    "rejected:build-failure": 3,
+    "rejected:too-few-wrong-fixes": 4,
+    "rejected:undetected": 4,
+    "rejected:weak-tests": 5,
+    "surplus": 1
+  },
+  "reference": {
+    "tests": 340,
+    "stable_passing": 340,
+    "flaky": 0
+  },
+  "thresholds": {
+    "min_kill_rate": 0.75,
+    "max_f2p_fraction": 0.25,
+    "adversarial_per_task": 6,
+    "min_wrong_fixes": 3
+  },
+  "tasks": [
+    "jsoncpp-bug-fastwriter-writevalue-be51db-issue",
+    "jsoncpp-bug-value-czstring-operator-95f29e-issue",
+    "jsoncpp-bug-ourreader-getlocationlineandcolumn-e0d025-issue"
+  ],
+  "elapsed_sec": 51.2,
+  "candidates": [
+    {
+      "index": 1,
+      "id": "jsoncpp-bug-ourreader-parse-33ef3d",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "OurReader::parse",
+      "line": 1005,
+      "change": "`false` -> `true`",
+      "f2p": 0,
+      "p2p": 340,
+      "status": "rejected",
+      "reason": "undetected"
+    },
+    {
+      "index": 2,
+      "id": "jsoncpp-bug-value-isarray-80e2e0",
+      "file": "src/lib_json/json_value.cpp",
+      "function": "Value::isArray",
+      "line": 1501,
+      "change": "`==` -> `!=`",
+      "f2p": 14,
+      "p2p": 326,
+      "status": "rejected",
+      "reason": "too-few-wrong-fixes"
+    },
+    {
+      "index": 3,
+      "id": "jsoncpp-bug-ourreader-decodestring-06c621",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "OurReader::decodeString",
+      "line": 1692,
+      "change": "`false` -> `true`",
+      "f2p": 5,
+      "p2p": 335,
+      "adversarial": {
+        "mutants": 6,
+        "killed": 4,
+        "kill_rate": 0.667,
+        "partial_fixes": 0,
+        "partial_killed": 0,
+        "survivors": [
+          "OurReader::decodeString: deleted `currentValue().setOffsetLimit(token.end_ - begin_);`",
+          "OurReader::decodeString: deleted `currentValue().setOffsetStart(token.start_ - begin_);`"
+        ]
+      },
+      "status": "rejected",
+      "reason": "weak-tests"
+    },
+    {
+      "index": 4,
+      "id": "jsoncpp-bug-reader-pusherror-9ebe48",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "Reader::pushError",
+      "line": 814,
+      "change": "`||` -> `&&`",
+      "f2p": 0,
+      "p2p": 340,
+      "status": "rejected",
+      "reason": "undetected"
+    },
+    {
+      "index": 5,
+      "id": "jsoncpp-bug-builtstyledstreamwriter-writevalue-4ec410",
+      "file": "src/lib_json/json_writer.cpp",
+      "function": "BuiltStyledStreamWriter::writeValue",
+      "line": 883,
+      "change": "`-` -> `+`",
+      "status": "rejected",
+      "reason": "build-failure"
+    },
+    {
+      "index": 6,
+      "id": "jsoncpp-bug-fastwriter-writevalue-be51db",
+      "file": "src/lib_json/json_writer.cpp",
+      "function": "FastWriter::writeValue",
+      "line": 323,
+      "change": "`!=` -> `==`",
+      "f2p": 5,
+      "p2p": 335,
+      "adversarial": {
+        "mutants": 6,
+        "killed": 6,
+        "kill_rate": 1.0,
+        "partial_fixes": 0,
+        "partial_killed": 0,
+        "survivors": []
+      },
+      "issue": {
+        "symptom_tests": [
+          "unit/FastWriterTest/enableYAMLCompatibility"
+        ],
+        "hidden_tests": 5
+      },
+      "status": "accepted"
+    },
+    {
+      "index": 7,
+      "id": "jsoncpp-bug-value-czstring-operator-95f29e",
+      "file": "src/lib_json/json_value.cpp",
+      "function": "Value::CZString::operator==",
+      "line": 365,
+      "change": "removed `!`",
+      "f2p": 52,
+      "p2p": 288,
+      "adversarial": {
+        "mutants": 6,
+        "killed": 5,
+        "kill_rate": 0.833,
+        "partial_fixes": 0,
+        "partial_killed": 0,
+        "survivors": [
+          "Value::CZString::operator==: && -> || @ offset 12678"
+        ]
+      },
+      "issue": {
+        "symptom_tests": [
+          "data/legacy_test_array_02.json [BuiltStyledStreamWriter]"
+        ],
+        "hidden_tests": 52
+      },
+      "status": "accepted"
+    },
+    {
+      "index": 8,
+      "id": "jsoncpp-bug-ourreader-containsnewline-6cdc05",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "OurReader::containsNewLine",
+      "line": 997,
+      "change": "`==` -> `!=`",
+      "f2p": 0,
+      "p2p": 340,
+      "status": "rejected",
+      "reason": "undetected"
+    },
+    {
+      "index": 9,
+      "id": "jsoncpp-bug-value-find-60a887",
+      "file": "src/lib_json/json_value.cpp",
+      "function": "Value::find",
+      "line": 1167,
+      "change": "`+` -> `-`",
+      "f2p": 41,
+      "p2p": 299,
+      "status": "rejected",
+      "reason": "too-few-wrong-fixes"
+    },
+    {
+      "index": 10,
+      "id": "jsoncpp-bug-builtstyledstreamwriter-writecommentafte-6ce5fb",
+      "file": "src/lib_json/json_writer.cpp",
+      "function": "BuiltStyledStreamWriter::writeCommentAfterValueOnSameLine",
+      "line": 1076,
+      "change": "`+` -> `-`",
+      "status": "rejected",
+      "reason": "build-failure"
+    },
+    {
+      "index": 11,
+      "id": "jsoncpp-bug-value-isintegral-094f65",
+      "file": "src/lib_json/json_value.cpp",
+      "function": "Value::isIntegral",
+      "line": 1467,
+      "change": "`false` -> `true`",
+      "f2p": 5,
+      "p2p": 335,
+      "adversarial": {
+        "mutants": 6,
+        "killed": 4,
+        "kill_rate": 0.667,
+        "partial_fixes": 0,
+        "partial_killed": 0,
+        "survivors": [
+          "Value::isIntegral: <= -> < @ offset 45444",
+          "Value::isIntegral: && -> || @ offset 45428"
+        ]
+      },
+      "status": "rejected",
+      "reason": "weak-tests"
+    },
+    {
+      "index": 12,
+      "id": "jsoncpp-bug-ourreader-getlocationlineandcolumn-e0d025",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "OurReader::getLocationLineAndColumn",
+      "line": 1845,
+      "change": "`==` -> `!=`",
+      "f2p": 1,
+      "p2p": 339,
+      "adversarial": {
+        "mutants": 6,
+        "killed": 6,
+        "kill_rate": 1.0,
+        "partial_fixes": 0,
+        "partial_killed": 0,
+        "survivors": []
+      },
+      "issue": {
+        "symptom_tests": [
+          "unit/CharReaderFailIfExtraTest/parseComment"
+        ],
+        "hidden_tests": 1
+      },
+      "status": "accepted"
+    },
+    {
+      "index": 13,
+      "id": "jsoncpp-bug-styledstreamwriter-writecommentaftervalu-bc102a",
+      "file": "src/lib_json/json_writer.cpp",
+      "function": "StyledStreamWriter::writeCommentAfterValueOnSameLine",
+      "line": 790,
+      "change": "`false` -> `true`",
+      "f2p": 7,
+      "p2p": 333,
+      "status": "rejected",
+      "reason": "too-few-wrong-fixes"
+    },
+    {
+      "index": 14,
+      "id": "jsoncpp-bug-ourreader-normalizeeol-7dd7ed",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "OurReader::normalizeEOL",
+      "line": 1360,
+      "change": "`-` -> `+`",
+      "status": "rejected",
+      "reason": "build-failure"
+    },
+    {
+      "index": 15,
+      "id": "jsoncpp-bug-valuetostring-fbd762",
+      "file": "src/lib_json/json_writer.cpp",
+      "function": "valueToString",
+      "line": 64,
+      "change": "`==` -> `!=`",
+      "f2p": 2,
+      "p2p": 338,
+      "adversarial": {
+        "mutants": 6,
+        "killed": 3,
+        "kill_rate": 0.5,
+        "partial_fixes": 0,
+        "partial_killed": 0,
+        "survivors": [
+          "valueToString: deleted `buffer.erase(fixNumericLocale(buffer.begin(), buffer.end()),`",
+          "valueToString: 36 -> 35 @ offset 2233",
+          "valueToString: deleted `buffer.resize(wouldPrint + 1);`"
+        ]
+      },
+      "status": "rejected",
+      "reason": "weak-tests"
+    },
+    {
+      "index": 16,
+      "id": "jsoncpp-bug-value-getstring-08d05c",
+      "file": "src/lib_json/json_value.cpp",
+      "function": "Value::getString",
+      "line": 670,
+      "change": "`!=` -> `==`",
+      "f2p": 82,
+      "p2p": 258,
+      "adversarial": {
+        "mutants": 6,
+        "killed": 4,
+        "kill_rate": 0.667,
+        "partial_fixes": 0,
+        "partial_killed": 0,
+        "survivors": [
+          "Value::getString: false -> true @ offset 20806",
+          "Value::getString: false -> true @ offset 20857"
+        ]
+      },
+      "status": "rejected",
+      "reason": "weak-tests"
+    },
+    {
+      "index": 17,
+      "id": "jsoncpp-bug-charreaderbuilder-ecma404mode-b401cd",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "CharReaderBuilder::ecma404Mode",
+      "line": 2021,
+      "change": "`false` -> `true`",
+      "f2p": 0,
+      "p2p": 340,
+      "status": "rejected",
+      "reason": "undetected"
+    },
+    {
+      "index": 18,
+      "id": "jsoncpp-bug-builtstyledstreamwriter-write-5bf4ae",
+      "file": "src/lib_json/json_writer.cpp",
+      "function": "BuiltStyledStreamWriter::write",
+      "line": 868,
+      "change": "removed `!`",
+      "f2p": 31,
+      "p2p": 309,
+      "adversarial": {
+        "mutants": 6,
+        "killed": 5,
+        "kill_rate": 0.833,
+        "partial_fixes": 0,
+        "partial_killed": 0,
+        "survivors": [
+          "BuiltStyledStreamWriter::write: 0 -> 1 @ offset 26416"
+        ]
+      },
+      "issue": {
+        "symptom_tests": [
+          "data/legacy_test_basic_08.json [BuiltStyledStreamWriter]"
+        ],
+        "hidden_tests": 31
+      },
+      "status": "surplus",
+      "reason": "target count already reached"
+    },
+    {
+      "index": 19,
+      "id": "jsoncpp-bug-value-operator-835a20",
+      "file": "src/lib_json/json_value.cpp",
+      "function": "Value::operator>",
+      "line": 598,
+      "change": "`<` -> `>`",
+      "f2p": 10,
+      "p2p": 330,
+      "status": "rejected",
+      "reason": "too-few-wrong-fixes"
+    },
+    {
+      "index": 20,
+      "id": "jsoncpp-bug-ourreader-decodedouble-e14b62",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "OurReader::decodeDouble",
+      "line": 1669,
+      "change": "removed `!`",
+      "f2p": 34,
+      "p2p": 306,
+      "adversarial": {
+        "mutants": 6,
+        "killed": 4,
+        "kill_rate": 0.667,
+        "partial_fixes": 0,
+        "partial_killed": 0,
+        "survivors": [
+          "OurReader::decodeDouble: deleted `is.imbue(std::locale::classic());`",
+          "OurReader::decodeDouble: 0 -> 1 @ offset 49175"
+        ]
+      },
+      "status": "rejected",
+      "reason": "weak-tests"
+    }
+  ],
+  "instruction_style": "issue-report"
+}

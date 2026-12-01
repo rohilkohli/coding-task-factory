@@ -20,10 +20,17 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "factory"))
+from codeops import test_function, test_module_path  # noqa: E402
+from common import _open_archive  # noqa: E402
+from issue import TsTests, cpp_fixture_span, mentions_file, ts_split  # noqa: E402
+
+TS_MODULE = ROOT / ".cache" / "zod" / "node_modules" / "typescript"
 NETWORK_INSTALL = re.compile(r"apt-get|apk add|npm (install|ci)|pnpm |yarn |curl |wget |git clone|"
                              r"pip install(?![^\n]*--no-index)")
 
@@ -46,6 +53,43 @@ def dockerfile_checks(task: Path) -> tuple[bool, bool]:
         if NETWORK_INSTALL.search(text):
             offline = False
     return pinned, offline
+
+
+def issue_report_ok(task: Path, meta: dict) -> bool | None:
+    """Issue-report tasks: the report quotes no changed source line and names no
+    changed file, and every fail-to-pass test is absent from the solver's copy."""
+    text = (task / "instruction.md").read_text()
+    changed = [line[1:].strip() for line in (task / "task_edit.diff").read_text().splitlines()
+               if line[:1] in "+-" and not line.startswith(("+++", "---"))]
+    if any(len(c) >= 12 and c in text for c in changed) or \
+            any(mentions_file(text, f) for f in meta["file"].split(", ")):
+        return False
+    f2p = [t.strip() for t in (task / "tests" / "f2p.txt").read_text().splitlines() if t.strip()]
+    lang = meta["language"]
+    if lang == "typescript" and not TS_MODULE.exists():
+        return None
+    ts = TsTests(TS_MODULE)
+    with tempfile.TemporaryDirectory() as tmp:
+        with _open_archive(next((task / "environment" / "vendor").glob("app-base.tar.*"))) as tar:
+            tar.extractall(tmp, filter="data")
+        tree = Path(tmp) / "app"
+        for t in f2p:
+            if lang == "python":
+                module = tree / test_module_path(t)
+                present = module.exists() and re.search(rf"^(async )?def {re.escape(test_function(t))}\(",
+                                                        module.read_text(), re.M) is not None
+            elif lang == "typescript":
+                rel, name = ts_split(t)
+                path = tree / "packages" / "zod" / rel
+                present = path.exists() and name in ts.blocks(path)
+            elif t.startswith("unit/"):
+                fixture, _, name = t[len("unit/"):].partition("/")
+                present = cpp_fixture_span((tree / "src/test_lib_json/main.cpp").read_text(), fixture, name) is not None
+            else:
+                present = (tree / "test" / "data" / t[len("data/"):].split(" ", 1)[0]).exists()
+            if present:
+                return False
+    return True
 
 
 def harbor_results(job_dirs: list[Path]) -> dict[str, list]:
@@ -88,17 +132,23 @@ def collect() -> list[dict]:
     for repo_dir in sorted(p for p in (ROOT / "tasks" / "generated").iterdir() if p.is_dir()):
         check = json.loads((repo_dir / "harbor-check.json").read_text()) \
             if (repo_dir / "harbor-check.json").exists() else {"results": {}}
-        reports = {json.loads(p.read_text())["strategy"] + str(json.loads(p.read_text()).get("bugs_per_task", "")):
-                   json.loads(p.read_text()) for p in repo_dir.glob("report-*.json")}
+        reports = {}
+        for p in repo_dir.glob("report-*.json"):
+            rep = json.loads(p.read_text())
+            reports[rep["strategy"] + str(rep.get("bugs_per_task", "")) +
+                    ("-issue" if rep.get("instruction_style") == "issue-report" else "")] = rep
         for task in sorted(p for p in repo_dir.iterdir() if (p / "task.toml").exists()):
             cfg = tomllib.loads((task / "task.toml").read_text())
             m = cfg["metadata"]
             res = check["results"].get(task.name, {})
             bugs = "" if m["generator"] != "multi-bug" else str(m.get("change", "").count(";") + 1)
-            report = reports.get(m["generator"] + bugs, {})
-            repro_key = f"{repo_dir.name}:{m['generator']}" + (f":{bugs}bugs" if bugs else "") + f":seed{m['seed']}"
+            issue = m.get("instruction_style") == "issue-report"
+            report = reports.get(m["generator"] + bugs + ("-issue" if issue else ""), {})
+            repro_key = f"{repo_dir.name}:{m['generator']}" + (f":{bugs}bugs" if bugs else "") + \
+                (":issue" if issue else "") + f":seed{m['seed']}"
             rows.append({
-                "task": task.name, "set": f"generated/{repo_dir.name}", "kind": m["generator"],
+                "task": task.name, "set": f"generated/{repo_dir.name}",
+                "kind": m["generator"] + (" (issue report)" if issue else ""),
                 "oracle": [res.get("oracle")] if "oracle" in res else None,
                 "nop": [res.get("nop")] if "nop" in res else None,
                 "f2p": m.get("f2p_tests"), "p2p": m.get("p2p_tests"),
@@ -139,6 +189,8 @@ def evaluate(row: dict, patches: dict) -> dict:
         "partial_fixes_rejected": "n/a" if row["partial_total"] is None else ok(row["partial_rejected"] == row["partial_total"]),
         "regression_guard": "n/a" if row["kind"] == "test-writing" else ok(None if row["p2p"] is None else row["p2p"] > 0),
         "reference_patch_applies": ok(patch_ok(patches, row["task"])),
+        "issue_report_sound": "n/a" if (row.get("meta") or {}).get("instruction_style") != "issue-report"
+        else ok(issue_report_ok(row["path"], row["meta"])),
         # reliability: evaluation
         "flaky_tests_excluded": ok(None if row["flaky_excluded"] is None else True),
         "separate_tamper_proof_verifier": ok(row["separate_verifier"]),
@@ -156,7 +208,7 @@ def evaluate(row: dict, patches: dict) -> dict:
 PILLARS = {
     "Rigor (construction)": ["reference_passes", "untouched_fails", "change_is_asserted",
                              "wrong_solutions_rejected_75", "partial_fixes_rejected", "regression_guard",
-                             "reference_patch_applies"],
+                             "reference_patch_applies", "issue_report_sound"],
     "Reliability (evaluation)": ["flaky_tests_excluded", "separate_tamper_proof_verifier", "harbor_lint_clean"],
     "Reproducibility (release)": ["images_pinned_by_digest", "offline_build", "provenance_recorded",
                                   "deterministic_regeneration"],
@@ -169,6 +221,7 @@ LABELS = {
     "partial_fixes_rejected": "Every partial fix is rejected (multi-bug)",
     "regression_guard": "Pass-to-pass regression suite guards the rest of the code",
     "reference_patch_applies": "Reference patch (`solution/solution.diff`) applies cleanly and reproduces the reference files",
+    "issue_report_sound": "Bug report quotes no changed line or file, and the failing tests are hidden from the solver (issue-report tasks)",
     "flaky_tests_excluded": "Reference run twice; flaky tests excluded from grading",
     "separate_tamper_proof_verifier": "Grading in a separate sandbox that only receives the agent's output",
     "harbor_lint_clean": "`harbor lint` reports no findings",
@@ -180,7 +233,9 @@ LABELS = {
 
 
 KIND_LABELS = {"feature-removal": "new feature (hand-made)", "bug-injection": "bug fix",
-               "function-removal": "implement function", "multi-bug": "multi-bug fix", "test-writing": "write a test"}
+               "function-removal": "implement function", "multi-bug": "multi-bug fix", "test-writing": "write a test",
+               "bug-injection (issue report)": "bug fix from a bug report",
+               "multi-bug (issue report)": "multi-bug fix from a bug report"}
 
 
 def mark(value: bool | None, text: str = "") -> str:
@@ -260,6 +315,10 @@ def write_matrix(raw: list[dict], patches: dict) -> None:
         "which is also the reference solution.",
         "- **③ Reference solution in Harbor**: Harbor's oracle agent applies `solution/` inside the real task "
         "sandbox and the separate grader gives reward 1. Hand-made tasks were run three times.",
+        "- **Bug-report tasks**: the solver gets a user's bug report (reproduction, actual and expected "
+        "behaviour, all taken from a real run) instead of a list of failing tests, and the target tests are "
+        "removed from the solver's copy. ② is measured by the grader, which always runs the full original "
+        "suite.",
         "- **Do-nothing agent**: Harbor's no-op agent changes nothing and must get reward 0, so the task cannot "
         "be passed by accident.",
         "- **Rest of the test suite** (pass-to-pass): tests that must keep passing, so a fix cannot break other "

@@ -1,0 +1,20 @@
+[
+ {
+  "function": "initializer",
+  "file": "packages/zod/src/v4/classic/errors.ts",
+  "change": "`false` -> `true`",
+  "tests": [
+   "src/v4/classic/tests/error.test.ts > error initializer never installs onto an intrinsic prototype"
+  ]
+ },
+ {
+  "function": "objectProcessor",
+  "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+  "change": "`>` -> `>=`",
+  "tests": [
+   "src/v4/classic/tests/from-json-schema.test.ts > propertyNames survives a toJSONSchema round trip",
+   "src/v4/classic/tests/to-json-schema.test.ts > an `unrepresentable` handler can represent a bigint default",
+   "src/v4/classic/tests/to-json-schema.test.ts > input JSON schema resolves requiredness past transform and catch wrappers"
+  ]
+ }
+]

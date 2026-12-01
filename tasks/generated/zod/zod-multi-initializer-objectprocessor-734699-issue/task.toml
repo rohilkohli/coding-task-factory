@@ -1,0 +1,55 @@
+schema_version = "1.4"
+artifacts = [{ source = "/app/packages/zod/src" }]
+
+[task]
+name = "coding-task-factory/zod-multi-initializer-objectprocessor-734699-issue"
+version = "1.0.0"
+description = "Fix the 2 regressions described in a user's bug report"
+authors = []
+keywords = ["typescript", "zod", "bug-fix", "generated", "issue-report"]
+
+[metadata]
+generator = "multi-bug"
+seed = 1
+source_repo = "https://github.com/colinhacks/zod"
+source_commit = "d40c329910436e528d3c26cb1b9179e05abebf05"
+language = "typescript"
+file = "packages/zod/src/v4/classic/errors.ts, packages/zod/src/v4/core/json-schema-processors.ts"
+function = "initializer, objectProcessor"
+line = 50
+change = "initializer: `false` -> `true`; objectProcessor: `>` -> `>=`"
+f2p_tests = 4
+p2p_tests = 5541
+adversarial_mutants = 6
+adversarial_killed = 6
+partial_fixes_rejected = 2
+difficulty = "hard"
+difficulty_score = 4
+difficulty_explanation = "Static estimate (score 3): 2 change location(s) in 2 file(s), 2 line(s) to fix or write, 4 failing test(s) as signal. +1: issue report only; the failing tests are hidden and must be reproduced from the report."
+change_locations = 2
+change_files = 2
+change_lines = 2
+category = "bug-fix"
+instruction_style = "issue-report"
+hidden_tests = 4
+symptom_tests = ['src/v4/classic/tests/error.test.ts > error initializer never installs onto an intrinsic prototype', 'src/v4/classic/tests/to-json-schema.test.ts > input JSON schema resolves requiredness past transform and catch wrappers']
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[verifier.environment]
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096

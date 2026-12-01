@@ -8,6 +8,15 @@
     "present": true,
     "result_matches": true
   },
+  "click-bug-make-default-short-help-751aba-issue": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "click-bug-progressbar-make-step-136663": {
     "applies": true,
     "files": 1,
@@ -17,7 +26,25 @@
     "present": true,
     "result_matches": true
   },
+  "click-bug-progressbar-make-step-136663-issue": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "click-bug-usageerror-show-eecb2f": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-bug-usageerror-show-eecb2f-issue": {
     "applies": true,
     "files": 1,
     "lines_added": 1,
@@ -71,6 +98,15 @@
     "present": true,
     "result_matches": true
   },
+  "click-multi-format-pos-resolve-incomplete-02fc06-issue": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 2,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "click-multi-init-eta-format-message-dc9e6a": {
     "applies": true,
     "files": 3,
@@ -80,7 +116,25 @@
     "present": true,
     "result_matches": true
   },
+  "click-multi-init-eta-format-message-dc9e6a-issue": {
+    "applies": true,
+    "files": 3,
+    "lines_added": 3,
+    "lines_removed": 3,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "click-multi-wrap-chunks-normalize-choice-da1e60": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 2,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-multi-wrap-chunks-normalize-choice-da1e60-issue": {
     "applies": true,
     "files": 2,
     "lines_added": 2,
@@ -125,6 +179,15 @@
     "present": true,
     "result_matches": true
   },
+  "jsoncpp-bug-fastwriter-writevalue-be51db-issue": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "jsoncpp-bug-ourreader-getlocationlineandcolumn-e0d025": {
     "applies": true,
     "files": 1,
@@ -134,7 +197,25 @@
     "present": true,
     "result_matches": true
   },
+  "jsoncpp-bug-ourreader-getlocationlineandcolumn-e0d025-issue": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "jsoncpp-bug-value-czstring-operator-95f29e": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-bug-value-czstring-operator-95f29e-issue": {
     "applies": true,
     "files": 1,
     "lines_added": 1,
@@ -179,6 +260,15 @@
     "present": true,
     "result_matches": true
   },
+  "jsoncpp-multi-unindent-isconvertibleto-readarray-bd1d50-issue": {
+    "applies": true,
+    "files": 3,
+    "lines_added": 3,
+    "lines_removed": 3,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "jsoncpp-multi-writearrayvalue-readnumber-bfed51": {
     "applies": true,
     "files": 2,
@@ -188,7 +278,25 @@
     "present": true,
     "result_matches": true
   },
+  "jsoncpp-multi-writearrayvalue-readnumber-bfed51-issue": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 2,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "jsoncpp-multi-writeindent-decodenumber-dfc945": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 2,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-multi-writeindent-decodenumber-dfc945-issue": {
     "applies": true,
     "files": 2,
     "lines_added": 2,
@@ -215,7 +323,25 @@
     "present": true,
     "result_matches": true
   },
+  "zod-bug-foldobjects-ed4597-issue": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "zod-bug-helperfn-be74f3": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-bug-helperfn-be74f3-issue": {
     "applies": true,
     "files": 1,
     "lines_added": 1,
@@ -247,6 +373,15 @@
     "files": 1,
     "lines_added": 14,
     "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-multi-initializer-objectprocessor-734699-issue": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 2,
+    "lines_removed": 2,
     "matches_expected": true,
     "present": true,
     "result_matches": true

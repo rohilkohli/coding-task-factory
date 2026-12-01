@@ -49,6 +49,7 @@ import itertools
 import json
 import random
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -64,8 +65,10 @@ ROOT = FACTORY.parent
 CACHE = ROOT / ".cache"
 sys.path.insert(0, str(FACTORY))
 
-from codeops import Function, Site, cpp_header_doc, find_functions, mutations_for, removal_stub  # noqa: E402
+from codeops import (Function, Site, cpp_header_doc, drop_functions, find_functions, mutations_for,  # noqa: E402
+                     removal_stub, test_function, test_module_path)
 from common import SOLUTION_DIFF_HEADER, _open_archive, file_diff  # noqa: E402
+from issue import Reporter, build as build_issue  # noqa: E402
 from repos import REPOS, RepoConfig  # noqa: E402
 
 LOCK = threading.Lock()
@@ -161,6 +164,62 @@ def run_tests(cfg: RepoConfig, image: str, upstream: Path, files: dict[str, str]
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(results))
     return results
+
+
+# jsoncpp's unit-test runner prints failure details only when a test is run on its
+# own; collect them for the failing unit tests (inside the grader container).
+JSONCPP_UNIT_DETAILS = """
+import json, subprocess
+results = json.load(open('/logs/verifier/results.json'))
+details = {}
+for test, status in sorted(results.items()):
+    if status != 'passed' and test.startswith('unit/'):
+        try:
+            proc = subprocess.run(['/tmp/build/jsoncpp_test', '--test', test[5:]], capture_output=True,
+                                  text=True, timeout=60)
+            details[test] = proc.stdout + proc.stderr
+        except subprocess.TimeoutExpired:
+            details[test] = 'timed out'
+json.dump(details, open('/logs/verifier/unit_failures.json', 'w'), indent=1)
+"""
+EVIDENCE_LOGS = ("junit.xml", "vitest.json", "data_tests.log", "unit_failures.json", "results.json")
+
+
+def grader_logs(cfg: RepoConfig, image: str, upstream: Path, files: dict[str, str], key: str,
+                timeout: float | None = None) -> Path:
+    """Run the repo's grader on upstream + modified files and keep its logs (cached directory).
+
+    The logs hold the real failure messages that issue reports are written from."""
+    out = CACHE / cfg.name / "evidence" / sha(image, key)
+    if (out / ".done").exists():
+        return out
+    timeout = 2 * (timeout or cfg.resources["verifier_timeout"])
+    name = f"factory-{cfg.name}-ev-{sha(image, key)[:16]}"
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        mounts = []
+        for source in cfg.artifacts:
+            rel = Path(source).relative_to("/app")
+            shutil.copytree(upstream / rel, tmp / "app" / rel, symlinks=True)
+            mounts += ["-v", f"{tmp / 'app' / rel}:{source}"]
+        for rel, text in files.items():
+            (tmp / "app" / rel).write_text(text)
+        (tmp / "logs").mkdir()
+        cmd = "bash /tests/test.sh > /dev/null 2>&1"
+        if cfg.language == "cpp":
+            cmd += "; python3 -c " + shlex.quote(JSONCPP_UNIT_DETAILS)
+        try:
+            subprocess.run(["docker", "run", "--rm", "--name", name, "--network", "none", *mounts,
+                            "-v", f"{tmp / 'logs'}:/logs/verifier", image, "bash", "-c", cmd],
+                           capture_output=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+        out.mkdir(parents=True, exist_ok=True)
+        for log_name in EVIDENCE_LOGS:
+            if (tmp / "logs" / log_name).exists():
+                shutil.copy2(tmp / "logs" / log_name, out / log_name)
+        (out / ".done").write_text("")
+    return out
 
 
 def passed(results: dict[str, str]) -> set[str]:
@@ -373,7 +432,7 @@ def difficulty(cand: Candidate, feats: dict) -> tuple[str, int, str]:
 # ----------------------------------------------------------------------------
 # Packaging
 
-def _deterministic_tar(tree: Path, edits: dict[str, str]) -> bytes:
+def _deterministic_tar(tree: Path, edits: dict[str, str | None]) -> bytes:
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as tar:
         paths = sorted(tree.rglob("*"), key=lambda p: str(p.relative_to(tree)))
@@ -382,6 +441,8 @@ def _deterministic_tar(tree: Path, edits: dict[str, str]) -> bytes:
             info = tar.gettarinfo(str(p), arcname=str(rel))
             info.mtime, info.uid, info.gid, info.uname, info.gname = 0, 0, 0, "", ""
             relapp = str(p.relative_to(tree))
+            if relapp in edits and edits[relapp] is None:
+                continue  # file removed from this task's copy
             if p.is_file() and not p.is_symlink() and relapp in edits:
                 data = edits[relapp].encode()
                 info.size = len(data)
@@ -393,7 +454,7 @@ def _deterministic_tar(tree: Path, edits: dict[str, str]) -> bytes:
                 tar.addfile(info)
         existing = {str(p.relative_to(tree)) for p in paths}
         added_dirs: set[str] = set()
-        for rel in sorted(r for r in edits if r not in existing):
+        for rel in sorted(r for r in edits if r not in existing and edits[r] is not None):
             parts = Path(rel).parts
             for i in range(1, len(parts)):
                 d = "/".join(parts[:i])
@@ -409,7 +470,7 @@ def _deterministic_tar(tree: Path, edits: dict[str, str]) -> bytes:
     return buf.getvalue()
 
 
-def write_archive(cfg: RepoConfig, upstream: Path, edits: dict[str, str], dest: Path) -> None:
+def write_archive(cfg: RepoConfig, upstream: Path, edits: dict[str, str | None], dest: Path) -> None:
     raw = _deterministic_tar(upstream, edits)
     if cfg.archive_ext == "tar.gz":
         with open(dest, "wb") as fh, gzip.GzipFile(fileobj=fh, mode="wb", mtime=0, filename="") as gz:
@@ -499,8 +560,11 @@ def toml_str(value) -> str:
 
 
 def package(cfg: RepoConfig, cand: Candidate, f2p: list[str], p2p: list[str], adv: dict,
-            upstream: Path, texts: dict[str, str], out_root: Path, seed: int) -> Path:
-    task = out_root / cand.id
+            upstream: Path, texts: dict[str, str], out_root: Path, seed: int, issue: dict | None = None) -> Path:
+    """One Harbor task. With `issue`, the instruction is a bug report and the
+    fail-to-pass tests are removed from the solver's copy (issue-report task)."""
+    task_id = cand.id + ("-issue" if issue else "")
+    task = out_root / task_id
     if task.exists():
         shutil.rmtree(task)
     new_files = apply_edits(texts, cand.edits)
@@ -508,7 +572,8 @@ def package(cfg: RepoConfig, cand: Candidate, f2p: list[str], p2p: list[str], ad
     # environment
     shutil.copytree(FACTORY / "templates" / cfg.name / "environment", task / "environment")
     (task / "environment" / "vendor").mkdir()
-    write_archive(cfg, upstream, new_files, task / "environment" / "vendor" / f"app-base.{cfg.archive_ext}")
+    write_archive(cfg, upstream, {**new_files, **(issue["hidden"] if issue else {})},
+                  task / "environment" / "vendor" / f"app-base.{cfg.archive_ext}")
     for extra in cfg.env_vendor:
         src = FACTORY / "vendor" / cfg.name / extra
         (shutil.copytree if src.is_dir() else shutil.copy2)(src, task / "environment" / "vendor" / extra)
@@ -540,7 +605,7 @@ def package(cfg: RepoConfig, cand: Candidate, f2p: list[str], p2p: list[str], ad
         SOLUTION_DIFF_HEADER + "".join(file_diff(new_files[rel], texts[rel], rel) for rel in sorted(new_files)))
     (task / "tests" / "test.sh").chmod(0o755)
 
-    (task / "instruction.md").write_text(instruction(cfg, cand, f2p, texts))
+    (task / "instruction.md").write_text(issue["text"] if issue else instruction(cfg, cand, f2p, texts))
     diff = "".join("".join(difflib.unified_diff(texts[rel].splitlines(keepends=True),
                                                  new_files[rel].splitlines(keepends=True),
                                                  f"a/{rel}", f"b/{rel}")) for rel in sorted(new_files))
@@ -548,6 +613,10 @@ def package(cfg: RepoConfig, cand: Candidate, f2p: list[str], p2p: list[str], ad
 
     feats = change_features(cand, texts, f2p)
     level, score, why = difficulty(cand, feats)
+    if issue:  # no failing tests to start from: the solver must reproduce the bug from the report
+        score += 1
+        level = "easy" if score <= 0 else "medium" if score <= 2 else "hard"
+        why += " +1: issue report only; the failing tests are hidden and must be reproduced from the report."
     r = cfg.resources
     category = "feature-implementation" if cand.strategy == "function-removal" else "bug-fix"
     meta = {
@@ -561,14 +630,22 @@ def package(cfg: RepoConfig, cand: Candidate, f2p: list[str], p2p: list[str], ad
         "change_locations": feats["locations"], "change_files": feats["files"], "change_lines": feats["lines"],
         "category": category,
     }
+    if issue:
+        meta.update(instruction_style="issue-report", hidden_tests=issue["hidden_tests"],
+                    symptom_tests=issue["symptom_tests"])
     artifacts = ", ".join(f'{{ source = "{a}" }}' for a in cfg.artifacts)
     desc = {"bug-injection": f"Fix a regression injected into {cand.function_names} ({', '.join(cand.files)})",
             "multi-bug": f"Fix {len(cand.parts)} independent regressions in {cand.function_names}",
             "function-removal": f"Re-implement {cand.function_names} ({', '.join(cand.files)})"}[cand.strategy]
+    keywords = [cfg.language, cfg.name, category, "generated"]
+    if issue:
+        desc = ("Fix the regression described in a user's bug report" if not cand.parts else
+                f"Fix the {len(cand.parts)} regressions described in a user's bug report")
+        keywords.append("issue-report")
     toml = [
         'schema_version = "1.4"', f"artifacts = [{artifacts}]", "", "[task]",
-        f'name = "coding-task-factory/{cand.id}"', 'version = "1.0.0"', f"description = {toml_str(desc)}",
-        "authors = []", f'keywords = ["{cfg.language}", "{cfg.name}", "{category}", "generated"]', "",
+        f'name = "coding-task-factory/{task_id}"', 'version = "1.0.0"', f"description = {toml_str(desc)}",
+        "authors = []", "keywords = [" + ", ".join(f'"{k}"' for k in keywords) + "]", "",
         "[metadata]", *[f"{k} = {toml_str(v)}" for k, v in meta.items()], "",
         "[verifier]", f"timeout_sec = {float(r['verifier_timeout'])}", 'environment_mode = "separate"', "",
         "[verifier.environment]", "build_timeout_sec = 900.0", 'os = "linux"',
@@ -722,31 +799,6 @@ def package_testwriting(cfg: RepoConfig, cand: Candidate, f2p: list[str], info: 
     (task / "task.toml").write_text("\n".join(toml))
     return task
 
-def test_module_path(test_id: str) -> str:
-    """'tests.test_utils.test_style::test_x[p]' -> 'tests/test_utils/test_style.py'."""
-    return test_id.split("::", 1)[0].replace(".", "/") + ".py"
-
-
-def test_function(test_id: str) -> str:
-    return test_id.split("::", 1)[1].split("[", 1)[0]
-
-
-def drop_functions(text: str, names: set[str]) -> str:
-    """Module text without the given top-level test functions (decorators included)."""
-    tree = ast.parse(text)
-    lines = text.splitlines(keepends=True)
-    spans = []
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in names:
-            start = min([node.lineno] + [d.lineno for d in node.decorator_list])
-            spans.append((start, node.end_lineno))
-    for start, end in sorted(spans, reverse=True):
-        del lines[start - 1:end]
-    out = "".join(lines)
-    ast.parse(out)
-    return out
-
-
 def oracle_module(text: str, module: str, stable: set[str], all_ids: set[str]) -> str:
     """The upstream test module restricted to test functions whose every case passes reliably."""
     tree = ast.parse(text)
@@ -846,11 +898,16 @@ def main() -> int:
     ap.add_argument("--max-f2p-fraction", type=float, default=0.25)
     ap.add_argument("--min-rigor", type=float, default=0.75,
                     help="test-writing: share of hidden wrong implementations a test must reject")
+    ap.add_argument("--issue", action="store_true",
+                    help="bug-injection / multi-bug: write the instruction as a user's bug report built from "
+                         "real failure output, and hide the failing tests from the solver (issue-report tasks)")
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--out", type=Path, default=ROOT / "tasks" / "generated")
     args = ap.parse_args()
 
     cfg = REPOS[args.repo]
+    if args.issue and args.strategy not in ("bug-injection", "multi-bug"):
+        ap.error("--issue applies to bug-injection and multi-bug")
     started = time.time()
     # multi-bug draws its single bugs from its own seeded stream, so its defects
     # differ from the ones used by bug-injection tasks with the same seed
@@ -887,8 +944,9 @@ def main() -> int:
     log(f"[..] {len(files)} source files, {len(fns)} functions, {sum(len(f.sites) for f in fns)} mutation sites, "
         f"{sum(len(f.deletions) for f in fns)} deletion sites")
     adv_seed = f"{cfg.name}:{args.strategy}:{args.seed}:adversarial"
+    reporter = Reporter(cfg, upstream, ts_module)
 
-    def evaluate(cand: Candidate, index: int) -> dict:
+    def evaluate(cand: Candidate, index: int, label: str = "task") -> dict:
         rec = {"index": index, "id": cand.id, "file": ", ".join(cand.files), "function": cand.function_names,
                "line": cand.functions[0].line, "change": cand.description}
         new_files = apply_edits(texts, cand.edits)
@@ -931,7 +989,14 @@ def main() -> int:
             return {**rec, "status": "rejected", "reason": "masked-bugs"}
         if rate < args.min_kill_rate:
             return {**rec, "status": "rejected", "reason": "weak-tests"}
-        rec["_payload"] = (cand, f2p, p2p, adv)
+        info = None
+        if args.issue and label != "single":
+            logs = grader_logs(cfg, image, upstream, new_files, edits_key("evidence", new_files), run_timeout)
+            info, reason = build_issue(reporter, cfg, cand, f2p, adv, texts, new_files, logs, cand.id + "-issue")
+            if info is None:
+                return {**rec, "status": "rejected", "reason": reason}
+            rec["issue"] = {"symptom_tests": info["symptom_tests"], "hidden_tests": info["hidden_tests"]}
+        rec["_payload"] = (cand, f2p, p2p, adv, info)
         return {**rec, "status": "accepted"}
 
     def defect_tests(cand: Candidate, f2p: list[str]) -> list[dict]:
@@ -965,7 +1030,7 @@ def main() -> int:
                         exhausted = True
                         break
                     attempts += 1
-                    pending[pool.submit(evaluate, cand, attempts)] = cand
+                    pending[pool.submit(evaluate, cand, attempts, label)] = cand
                 if not pending:
                     break
                 done, _ = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
@@ -1003,7 +1068,7 @@ def main() -> int:
         log(f"[..] {len(pool)} validated single bugs for test-writing tasks")
         all_ids = set(ref1) | set(ref2)
         accepted_tw, records, attempts = [], [], 0
-        for cand, f2p, _p2p, adv in pool:
+        for cand, f2p, _p2p, adv, _issue in pool:
             if len(accepted_tw) >= args.count:
                 break
             attempts += 1
@@ -1085,8 +1150,8 @@ def main() -> int:
 
     out_root = args.out / cfg.name
     out_root.mkdir(parents=True, exist_ok=True)
-    for cand, f2p, p2p, adv in accepted:
-        package(cfg, cand, f2p, p2p, adv, upstream, texts, out_root, args.seed)
+    for cand, f2p, p2p, adv, info in accepted:
+        package(cfg, cand, f2p, p2p, adv, upstream, texts, out_root, args.seed, info)
 
     report = {
         "repo": cfg.name, "strategy": args.strategy, "seed": args.seed, "count_requested": args.count,
@@ -1094,14 +1159,17 @@ def main() -> int:
         "reference": {"tests": len(ref1), "stable_passing": len(stable), "flaky": len(flaky)},
         "thresholds": {"min_kill_rate": args.min_kill_rate, "max_f2p_fraction": args.max_f2p_fraction,
                        "adversarial_per_task": args.adversarial, "min_wrong_fixes": args.min_wrong_fixes},
-        "tasks": [c.id for c, *_ in accepted],
+        "tasks": [c.id + ("-issue" if args.issue else "") for c, *_ in accepted],
         "elapsed_sec": round(time.time() - started, 1),
         "candidates": records,
     }
     if singles_stage:
         report["bugs_per_task"] = args.bugs
         report["single_bug_stage"] = singles_stage
-    suffix = f"{SHORT[args.strategy]}{args.bugs if args.strategy == 'multi-bug' else ''}"
+    if args.issue:
+        report["instruction_style"] = "issue-report"
+    suffix = f"{SHORT[args.strategy]}{args.bugs if args.strategy == 'multi-bug' else ''}" + \
+        ("-issue" if args.issue else "")
     report_path = out_root / f"report-{suffix}-seed{args.seed}.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n")
     log(f"[OK] {len(accepted)}/{args.count} tasks from {attempts} candidates in {report['elapsed_sec']}s; "

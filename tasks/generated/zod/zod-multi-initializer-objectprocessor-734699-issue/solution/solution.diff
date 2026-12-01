@@ -1,0 +1,24 @@
+# Reference solution as a patch: apply from /app with `git apply solution/solution.diff`
+# (or `patch -p1`). It turns the code the agent receives into the reference code.
+--- a/packages/zod/src/v4/classic/errors.ts
++++ b/packages/zod/src/v4/classic/errors.ts
+@@ -67,7 +67,7 @@
+   });
+   Object.defineProperty(proto, "isEmpty", {
+     configurable: true,
+-    enumerable: true,
++    enumerable: false,
+     get(this: ZodError) {
+       return this.issues.length === 0;
+     },
+--- a/packages/zod/src/v4/core/json-schema-processors.ts
++++ b/packages/zod/src/v4/core/json-schema-processors.ts
+@@ -460,7 +460,7 @@
+     }
+   }
+ 
+-  if (requiredKeys.length >= 0) {
++  if (requiredKeys.length > 0) {
+     json.required = requiredKeys;
+   }
+ 

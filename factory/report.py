@@ -30,6 +30,10 @@ REASONS = {
     "oracle-invalid": "test-writing: reference test does not pass/fail as required",
     "oracle-not-rigorous": "test-writing: reference test rejects too few wrong implementations",
     "cheat-test-passes": "test-writing: a cheating test (no assertion / always fails / source peek) would earn credit",
+    "issue-no-reproduction": "issue report: no failing test gives a short reproduction with a usable failure "
+                             "message that does not reveal the fix",
+    "issue-tests-not-removable": "issue report: some failing tests could not be removed cleanly from the "
+                                 "solver's copy",
 }
 
 
@@ -42,29 +46,39 @@ def main() -> None:
     totals = Counter()
     for path in reports:
         r = json.loads(path.read_text())
+        # issue-report runs re-use the candidates of the matching plain run: only
+        # their bug-report rejections are new, so only those count towards totals
+        issue = r.get("instruction_style") == "issue-report"
         rej = Counter()
         for key, n in r["funnel"].items():
             if key.startswith("rejected:"):
                 rej[key.split(":", 1)[1]] += n
-                totals[key.split(":", 1)[1]] += n
-        totals["tried"] += r["candidates_tried"]
+                if not issue or key.startswith("rejected:issue-"):
+                    totals[key.split(":", 1)[1]] += n
+        if not issue:
+            totals["tried"] += r["candidates_tried"]
         totals["accepted"] += r["accepted"]
         rej_s = ", ".join(f"{n} {k}" for k, n in rej.most_common()) or "none"
-        strategy = r["strategy"] + (f" ({r['bugs_per_task']} bugs)" if r.get("bugs_per_task") else "")
+        strategy = r["strategy"] + (f" ({r['bugs_per_task']} bugs)" if r.get("bugs_per_task") else "") + \
+            (", issue report" if issue else "")
         if r.get("single_bug_stage"):
             st = r["single_bug_stage"]
             pool_rej = Counter()
             for key, n in st["funnel"].items():
                 if key.startswith("rejected:"):
                     pool_rej[key.split(":", 1)[1]] += n
-                    totals[key.split(":", 1)[1]] += n
+                    if not issue:
+                        totals[key.split(":", 1)[1]] += n
             pool_s = ", ".join(f"{n} {k}" for k, n in pool_rej.most_common()) or "no rejections"
             rej_s = (f"{rej_s if rej_s != 'none' else 'no rejected groups'}; single-bug pool: "
                      f"{st['validated_bugs']} validated from {st['candidates_tried']} ({pool_s})")
-            totals["tried"] += st["candidates_tried"]
+            if not issue:
+                totals["tried"] += st["candidates_tried"]
         print(f"| {r['repo']} | {strategy} | {r['seed']} | {r['candidates_tried']} | {r['accepted']} | "
               f"{rej_s} | {r['elapsed_sec'] / 60:.1f} min{' (cached re-run)' if r['elapsed_sec'] < 30 else ''} |")
-    print(f"\n**Total: {totals['accepted']} tasks accepted from {totals['tried']} candidates.** Rejection reasons:")
+    print(f"\n**Total: {totals['accepted']} tasks accepted from {totals['tried']} candidates.** Issue-report "
+          "versions are built from the same candidates as the plain runs, so they add tasks but no new "
+          "candidates. Rejection reasons:")
     for key, label in REASONS.items():
         if totals[key]:
             print(f"- {totals[key]} × {key}: {label}")
@@ -77,8 +91,9 @@ def main() -> None:
     langs, kinds, levels, files, functions = Counter(), Counter(), Counter(), Counter(), Counter()
     for t in tasks:
         m = tomllib.loads((t / "task.toml").read_text())["metadata"]
+        kind = m["generator"] + (" (issue report)" if m.get("instruction_style") == "issue-report" else "")
         langs[m["language"]] += 1
-        kinds[m["generator"]] += 1
+        kinds[kind] += 1
         levels[m["difficulty"]] += 1
         for f in m["file"].split(", "):
             files[f] += 1
@@ -89,7 +104,7 @@ def main() -> None:
             partial = (f" cheat tests; hidden wrong impls: {m['wrong_implementations']}, "
                        f"reference test rigor {m['oracle_rigor']}")
         change = m["change"].replace("|", "\\|")  # `||` would break the Markdown table
-        print(f"| `{t.name}` | {m['language']} | {m['generator']} | `{m['function']}` | {change} | "
+        print(f"| `{t.name}` | {m['language']} | {kind} | `{m['function']}` | {change} | "
               f"{m.get('change_locations', 1)} | {m['f2p_tests']} | {m['p2p_tests']} | "
               f"{m['adversarial_killed']}/{m['adversarial_mutants']}{partial} | "
               f"{m['difficulty']} ({m.get('difficulty_score', '-')}) |")

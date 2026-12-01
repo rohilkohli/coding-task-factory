@@ -1,4 +1,10 @@
 {
+  "click:bug-injection:issue:seed1": {
+    "identical": true,
+    "files": 75,
+    "tasks": 3,
+    "checked": "2026-12-01"
+  },
   "click:bug-injection:seed1": {
     "identical": true,
     "files": 72,
@@ -11,11 +17,23 @@
     "tasks": 3,
     "checked": "2026-11-27"
   },
+  "click:multi-bug:2bugs:issue:seed1": {
+    "identical": true,
+    "files": 56,
+    "tasks": 2,
+    "checked": "2026-12-01"
+  },
   "click:multi-bug:2bugs:seed1": {
     "identical": true,
     "files": 54,
     "tasks": 2,
     "checked": "2026-11-27"
+  },
+  "click:multi-bug:3bugs:issue:seed1": {
+    "identical": true,
+    "files": 29,
+    "tasks": 1,
+    "checked": "2026-12-01"
   },
   "click:multi-bug:3bugs:seed1": {
     "identical": true,
@@ -29,6 +47,12 @@
     "tasks": 3,
     "checked": "2026-11-27"
   },
+  "jsoncpp:bug-injection:issue:seed1": {
+    "identical": true,
+    "files": 45,
+    "tasks": 3,
+    "checked": "2026-12-01"
+  },
   "jsoncpp:bug-injection:seed1": {
     "identical": true,
     "files": 42,
@@ -41,17 +65,35 @@
     "tasks": 3,
     "checked": "2026-11-27"
   },
+  "jsoncpp:multi-bug:2bugs:issue:seed1": {
+    "identical": true,
+    "files": 36,
+    "tasks": 2,
+    "checked": "2026-12-01"
+  },
   "jsoncpp:multi-bug:2bugs:seed1": {
     "identical": true,
     "files": 34,
     "tasks": 2,
     "checked": "2026-11-27"
   },
+  "jsoncpp:multi-bug:3bugs:issue:seed1": {
+    "identical": true,
+    "files": 19,
+    "tasks": 1,
+    "checked": "2026-12-01"
+  },
   "jsoncpp:multi-bug:3bugs:seed1": {
     "identical": true,
     "files": 18,
     "tasks": 1,
     "checked": "2026-11-27"
+  },
+  "zod:bug-injection:issue:seed1": {
+    "identical": true,
+    "files": 32,
+    "tasks": 2,
+    "checked": "2026-12-01"
   },
   "zod:bug-injection:seed1": {
     "identical": true,
@@ -64,6 +106,12 @@
     "files": 30,
     "tasks": 2,
     "checked": "2026-11-27"
+  },
+  "zod:multi-bug:2bugs:issue:seed1": {
+    "identical": true,
+    "files": 19,
+    "tasks": 1,
+    "checked": "2026-12-01"
   },
   "zod:multi-bug:2bugs:seed1": {
     "identical": true,

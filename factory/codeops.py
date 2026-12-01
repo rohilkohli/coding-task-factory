@@ -456,3 +456,31 @@ def cpp_header_doc(root: Path, fn: Function, header_globs: tuple[str, ...] = ("i
                     if doc:
                         return f"// from {header.relative_to(root)}\n" + "\n".join(doc) + "\n" + line.strip()
     return ""
+
+
+# ----------------------------------------------------------------------------
+# Python test helpers (test-writing and issue-report tasks)
+
+def test_module_path(test_id: str) -> str:
+    """'tests.test_utils.test_style::test_x[p]' -> 'tests/test_utils/test_style.py'."""
+    return test_id.split("::", 1)[0].replace(".", "/") + ".py"
+
+
+def test_function(test_id: str) -> str:
+    return test_id.split("::", 1)[1].split("[", 1)[0]
+
+
+def drop_functions(text: str, names: set[str]) -> str:
+    """Module text without the given top-level test functions (decorators included)."""
+    tree = ast.parse(text)
+    lines = text.splitlines(keepends=True)
+    spans = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in names:
+            start = min([node.lineno] + [d.lineno for d in node.decorator_list])
+            spans.append((start, node.end_lineno))
+    for start, end in sorted(spans, reverse=True):
+        del lines[start - 1:end]
+    out = "".join(lines)
+    ast.parse(out)
+    return out
