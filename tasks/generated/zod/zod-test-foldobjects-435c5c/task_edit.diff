@@ -1,0 +1,97 @@
+--- a/packages/zod/src/v4/classic/tests/to-json-schema.test.ts
++++ b/packages/zod/src/v4/classic/tests/to-json-schema.test.ts
+@@ -4676,20 +4676,6 @@
+     });
+   });
+ 
+-  test("a catchall constrains the sibling's keys too", () => {
+-    // The catchall member does not declare `b`, so its `additionalProperties` is what it demands of `b`. Folding `b` into `properties` has to carry that demand across, or the key would escape it.
+-    const schema = z
+-      .object({ a: z.string() })
+-      .catchall(z.number())
+-      .and(z.object({ b: z.string() }));
+-    expect(body(schema)).toEqual({
+-      type: "object",
+-      properties: { a: { type: "string" }, b: { allOf: [{ type: "number" }, { type: "string" }] } },
+-      required: ["a", "b"],
+-      additionalProperties: { type: "number" },
+-    });
+-  });
+-
+   test("two catchalls both constrain the keys neither declares", () => {
+     const schema = z
+       .object({})
+@@ -4704,62 +4690,6 @@
+     expect(schema.safeParse({ zz: -1 }).success).toBe(false);
+   });
+ 
+-  test("the emitted openness agrees with the parser for every pair of object modes", () => {
+-    const modes = {
+-      strip: (shape: z.ZodRawShape) => z.object(shape),
+-      strict: (shape: z.ZodRawShape) => z.strictObject(shape),
+-      loose: (shape: z.ZodRawShape) => z.looseObject(shape),
+-      catchall: (shape: z.ZodRawShape) => z.object(shape).catchall(z.number()),
+-    };
+-    const grid: Record<string, unknown> = {};
+-    for (const [leftName, left] of Object.entries(modes)) {
+-      for (const [rightName, right] of Object.entries(modes)) {
+-        const schema = left({ a: z.string() }).and(right({ b: z.number() }));
+-        const emitted = body(schema) as { additionalProperties?: unknown };
+-        grid[`${leftName} & ${rightName}`] = emitted.additionalProperties ?? "open";
+-
+-        // Whatever the emitted keyword says, it has to agree with what the parser does with a key neither member declares.
+-        const parsed = schema.safeParse({ a: "s", b: 1, zz: 7 });
+-        const keepsUnknown = parsed.success && Object.prototype.hasOwnProperty.call(parsed.data, "zz");
+-        if (keepsUnknown) expect(emitted.additionalProperties).not.toBe(false);
+-      }
+-    }
+-    expect(grid).toMatchInlineSnapshot(`
+-      {
+-        "catchall & catchall": {
+-          "type": "number",
+-        },
+-        "catchall & loose": {
+-          "type": "number",
+-        },
+-        "catchall & strict": {
+-          "type": "number",
+-        },
+-        "catchall & strip": {
+-          "type": "number",
+-        },
+-        "loose & catchall": {
+-          "type": "number",
+-        },
+-        "loose & loose": "open",
+-        "loose & strict": "open",
+-        "loose & strip": "open",
+-        "strict & catchall": {
+-          "type": "number",
+-        },
+-        "strict & loose": "open",
+-        "strict & strict": false,
+-        "strict & strip": false,
+-        "strip & catchall": {
+-          "type": "number",
+-        },
+-        "strip & loose": "open",
+-        "strip & strict": false,
+-        "strip & strip": false,
+-      }
+-    `);
+-  });
+-
+   test("a __proto__ key stays an own property", () => {
+     const folded = body(z.object({ ["__proto__"]: z.string() }).and(z.object({ b: z.number() }))) as any;
+     expect(Object.prototype.hasOwnProperty.call(folded.properties, "__proto__")).toBe(true);
+--- a/packages/zod/src/v4/core/to-json-schema.ts
++++ b/packages/zod/src/v4/core/to-json-schema.ts
+@@ -525,7 +525,7 @@
+       if (constraint && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint)))
+         constraints.push(constraint);
+     }
+-    if (constraints.length === 1) folded.additionalProperties = constraints[0]!;
++    if (constraints.length === 1) folded.additionalProperties = constraints[1]!;
+     else if (constraints.length > 1) folded.additionalProperties = { allOf: constraints };
+   }
+   return folded;

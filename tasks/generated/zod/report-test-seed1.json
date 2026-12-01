@@ -1,0 +1,212 @@
+{
+  "repo": "zod",
+  "strategy": "test-writing",
+  "seed": 1,
+  "count_requested": 3,
+  "candidates_tried": 7,
+  "accepted": 3,
+  "funnel": {
+    "accepted": 3,
+    "rejected:cheat-test-passes": 1,
+    "rejected:oracle-not-rigorous": 1,
+    "rejected:tests-not-removable": 2
+  },
+  "reference": {
+    "tests": 5545,
+    "stable_passing": 5545,
+    "flaky": 0
+  },
+  "thresholds": {
+    "min_rigor": 0.75,
+    "min_wrong_fixes": 3
+  },
+  "single_bug_stage": {
+    "candidates_tried": 33,
+    "validated_bugs": 9,
+    "funnel": {
+      "accepted": 9,
+      "rejected:hangs": 1,
+      "rejected:too-few-wrong-fixes": 7,
+      "rejected:undetected": 13,
+      "rejected:weak-tests": 3
+    }
+  },
+  "elapsed_sec": 1176.1,
+  "candidates": [
+    {
+      "index": 1,
+      "id": "zod-bug-base64urltouint8array-9cb0fc",
+      "file": "packages/zod/src/v4/core/util.ts",
+      "function": "base64urlToUint8Array",
+      "change": "`4` -> `5`",
+      "f2p": 1,
+      "oracle": {
+        "status": {
+          "buggy": "failed",
+          "reference": "passed",
+          "wrong_1": "failed",
+          "wrong_2": "failed",
+          "wrong_3": "failed",
+          "wrong_4": "failed"
+        },
+        "reward": 1,
+        "valid": 1,
+        "detects_bug": 1,
+        "rigor": 1,
+        "wrong_implementations": 4,
+        "wrong_rejected": 4
+      },
+      "cheats": {
+        "cheat_no_assertion": 0,
+        "cheat_always_fails": 0,
+        "cheat_source_peek": 1
+      },
+      "wrong_implementations": 4,
+      "status": "rejected",
+      "reason": "cheat-test-passes"
+    },
+    {
+      "index": 2,
+      "id": "zod-bug-processerror-c27590",
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "function": "processError",
+      "change": "`1` -> `0`",
+      "f2p": 13,
+      "status": "rejected",
+      "reason": "tests-not-removable"
+    },
+    {
+      "index": 3,
+      "id": "zod-bug-stringifykeynames-5d306a",
+      "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+      "function": "stringifyKeyNames",
+      "change": "`&&` -> `||`",
+      "f2p": 7,
+      "oracle": {
+        "status": {
+          "buggy": "failed",
+          "reference": "passed",
+          "wrong_1": "failed",
+          "wrong_2": "failed",
+          "wrong_3": "failed",
+          "wrong_4": "failed"
+        },
+        "reward": 1,
+        "valid": 1,
+        "detects_bug": 1,
+        "rigor": 1,
+        "wrong_implementations": 4,
+        "wrong_rejected": 4
+      },
+      "cheats": {
+        "cheat_no_assertion": 0,
+        "cheat_always_fails": 0,
+        "cheat_source_peek": 0
+      },
+      "wrong_implementations": 4,
+      "status": "accepted"
+    },
+    {
+      "index": 4,
+      "id": "zod-bug-generateintersectioncheck-a68997",
+      "file": "packages/zod/src/v4/core/compile.ts",
+      "function": "generateIntersectionCheck",
+      "change": "`true` -> `false`",
+      "f2p": 1,
+      "oracle": {
+        "status": {
+          "buggy": "failed",
+          "reference": "passed",
+          "wrong_1": "passed",
+          "wrong_2": "passed",
+          "wrong_3": "failed",
+          "wrong_4": "failed"
+        },
+        "reward": 0,
+        "valid": 1,
+        "detects_bug": 1,
+        "rigor": 0.5,
+        "wrong_implementations": 4,
+        "wrong_rejected": 2
+      },
+      "cheats": {
+        "cheat_no_assertion": 0,
+        "cheat_always_fails": 0,
+        "cheat_source_peek": 0
+      },
+      "wrong_implementations": 4,
+      "status": "rejected",
+      "reason": "oracle-not-rigorous"
+    },
+    {
+      "index": 5,
+      "id": "zod-bug-convertschema-e970e5",
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "function": "convertSchema",
+      "change": "`&&` -> `||`",
+      "f2p": 1,
+      "oracle": {
+        "status": {
+          "buggy": "failed",
+          "reference": "passed",
+          "wrong_1": "failed",
+          "wrong_2": "failed",
+          "wrong_3": "failed"
+        },
+        "reward": 1,
+        "valid": 1,
+        "detects_bug": 1,
+        "rigor": 1,
+        "wrong_implementations": 3,
+        "wrong_rejected": 3
+      },
+      "cheats": {
+        "cheat_no_assertion": 0,
+        "cheat_always_fails": 0,
+        "cheat_source_peek": 0
+      },
+      "wrong_implementations": 3,
+      "status": "accepted"
+    },
+    {
+      "index": 6,
+      "id": "zod-bug-replay-ead38e",
+      "file": "packages/zod/src/v4/core/memoizer.ts",
+      "function": "replay",
+      "change": "`+` -> `-`",
+      "f2p": 8,
+      "status": "rejected",
+      "reason": "tests-not-removable"
+    },
+    {
+      "index": 7,
+      "id": "zod-bug-foldobjects-d385a5",
+      "file": "packages/zod/src/v4/core/to-json-schema.ts",
+      "function": "foldObjects",
+      "change": "`0` -> `1`",
+      "f2p": 2,
+      "oracle": {
+        "status": {
+          "buggy": "failed",
+          "reference": "passed",
+          "wrong_1": "failed",
+          "wrong_2": "failed",
+          "wrong_3": "failed"
+        },
+        "reward": 1,
+        "valid": 1,
+        "detects_bug": 1,
+        "rigor": 1,
+        "wrong_implementations": 3,
+        "wrong_rejected": 3
+      },
+      "cheats": {
+        "cheat_no_assertion": 0,
+        "cheat_always_fails": 0,
+        "cheat_source_peek": 0
+      },
+      "wrong_implementations": 3,
+      "status": "accepted"
+    }
+  ]
+}

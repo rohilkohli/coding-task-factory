@@ -1,6 +1,6 @@
 {
-  "tasks": 15,
-  "passed": 15,
+  "tasks": 18,
+  "passed": 18,
   "results": {
     "jsoncpp-bug-fastwriter-writevalue-be51db": {
       "oracle": 1,
@@ -73,6 +73,21 @@
       "ok": true
     },
     "jsoncpp-multi-writeindent-decodenumber-dfc945-issue": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
+    "jsoncpp-test-ourreader-adderror-c01485": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
+    "jsoncpp-test-ourreader-readarray-56d8e5": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
+    "jsoncpp-test-styledstreamwriter-unindent-9d38b2": {
       "oracle": 1,
       "nop": 0,
       "ok": true

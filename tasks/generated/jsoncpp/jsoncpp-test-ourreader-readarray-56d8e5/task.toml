@@ -1,0 +1,56 @@
+schema_version = "1.4"
+artifacts = [{ source = "/app/regression" }]
+
+[task]
+name = "coding-task-factory/jsoncpp-test-ourreader-readarray-56d8e5"
+version = "1.0.0"
+description = "Write a rigorous regression test exposing a defect in OurReader::readArray"
+authors = []
+keywords = ["cpp", "jsoncpp", "test-writing", "generated"]
+
+[metadata]
+generator = "test-writing"
+seed = 1
+source_repo = "https://github.com/open-source-parsers/jsoncpp"
+source_commit = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
+language = "cpp"
+file = "src/lib_json/json_reader.cpp"
+function = "OurReader::readArray"
+line = 1527
+change = "`||` -> `&&`"
+f2p_tests = 7
+p2p_tests = 0
+removed_test_functions = 7
+wrong_implementations = 5
+oracle_rigor = 0.8
+min_rigor = 0.75
+adversarial_mutants = 3
+adversarial_killed = 3
+partial_fixes_rejected = 0
+difficulty = "medium"
+difficulty_score = 2
+difficulty_explanation = "Static estimate (score 2): infer intended behaviour of OurReader::readArray without its tests; 5 hidden wrong implementations to reject; the removed tests had 7 case(s)."
+change_locations = 1
+change_files = 1
+change_lines = 1
+category = "test-writing"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[verifier.environment]
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096

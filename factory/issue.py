@@ -358,8 +358,9 @@ class Reporter:
                         spans.append((span[0], end))
                 elif t.startswith("data/"):
                     name = t[len("data/"):].split(" ", 1)[0]
-                    edits[f"test/data/{name}"] = None
-                    edits[f"test/data/{Path(name).with_suffix('.expected')}"] = None
+                    for rel in (f"test/data/{name}", f"test/data/{Path(name).with_suffix('.expected')}"):
+                        if (self.upstream / rel).exists():  # fail_* documents have no .expected file
+                            edits[rel] = None
                 else:
                     missing.append(t)
             if spans:

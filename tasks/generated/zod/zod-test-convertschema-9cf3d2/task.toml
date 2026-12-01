@@ -1,0 +1,56 @@
+schema_version = "1.4"
+artifacts = [{ source = "/app/regression" }]
+
+[task]
+name = "coding-task-factory/zod-test-convertschema-9cf3d2"
+version = "1.0.0"
+description = "Write a rigorous regression test exposing a defect in convertSchema"
+authors = []
+keywords = ["typescript", "zod", "test-writing", "generated"]
+
+[metadata]
+generator = "test-writing"
+seed = 1
+source_repo = "https://github.com/colinhacks/zod"
+source_commit = "d40c329910436e528d3c26cb1b9179e05abebf05"
+language = "typescript"
+file = "packages/zod/src/v4/classic/from-json-schema.ts"
+function = "convertSchema"
+line = 809
+change = "`&&` -> `||`"
+f2p_tests = 1
+p2p_tests = 0
+removed_test_functions = 1
+wrong_implementations = 3
+oracle_rigor = 1
+min_rigor = 0.75
+adversarial_mutants = 3
+adversarial_killed = 3
+partial_fixes_rejected = 0
+difficulty = "medium"
+difficulty_score = 2
+difficulty_explanation = "Static estimate (score 2): infer intended behaviour of convertSchema without its tests; 3 hidden wrong implementations to reject; the removed tests had 1 case(s)."
+change_locations = 1
+change_files = 1
+change_lines = 1
+category = "test-writing"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[verifier.environment]
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096

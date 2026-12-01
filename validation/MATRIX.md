@@ -2,7 +2,7 @@
 
 Every task is checked in three states, as the challenge asks: the **original code** passes the task's target tests, the **code as given to the solver** fails them, and the **reference solution** passes them again without breaking anything else. On top of that, each task must reject plausible wrong solutions. This file is written by `factory/certify.py` from evidence on disk (see `RIGOR.md`).
 
-**44/44 tasks pass all three states in Harbor, and their reference patch applies cleanly.**
+**50/50 tasks pass all three states in Harbor, and their reference patch applies cleanly.**
 
 ## Fix-the-code tasks (bug fixes, missing functions, features)
 
@@ -59,6 +59,12 @@ Here the solver writes a test instead of a fix. The three states apply to that t
 | `click-test-parameter-get-default-a03ebe` | `Parameter.get_default` | ✅ passes | ✅ fails | ✅ 5/5 (needs 75%) | ✅ 3/3 | ✅ reward 1 | ✅ reward 0 | ✅ |
 | `click-test-pipepager-547cd1` | `_pipepager` | ✅ passes | ✅ fails | ✅ 6/6 (needs 75%) | ✅ 3/3 | ✅ reward 1 | ✅ reward 0 | ✅ |
 | `click-test-textwrapper-wrap-chunks-599ced` | `TextWrapper._wrap_chunks` | ✅ passes | ✅ fails | ✅ 6/6 (needs 75%) | ✅ 3/3 | ✅ reward 1 | ✅ reward 0 | ✅ |
+| `jsoncpp-test-ourreader-adderror-c01485` | `OurReader::addError` | ✅ passes | ✅ fails | ✅ 4/4 (needs 75%) | ✅ 3/3 | ✅ reward 1 | ✅ reward 0 | ✅ |
+| `jsoncpp-test-ourreader-readarray-56d8e5` | `OurReader::readArray` | ✅ passes | ✅ fails | ✅ 4/5 (needs 75%) | ✅ 3/3 | ✅ reward 1 | ✅ reward 0 | ✅ |
+| `jsoncpp-test-styledstreamwriter-unindent-9d38b2` | `StyledStreamWriter::unindent` | ✅ passes | ✅ fails | ✅ 3/3 (needs 75%) | ✅ 3/3 | ✅ reward 1 | ✅ reward 0 | ✅ |
+| `zod-test-convertschema-9cf3d2` | `convertSchema` | ✅ passes | ✅ fails | ✅ 3/3 (needs 75%) | ✅ 3/3 | ✅ reward 1 | ✅ reward 0 | ✅ |
+| `zod-test-foldobjects-435c5c` | `foldObjects` | ✅ passes | ✅ fails | ✅ 3/3 (needs 75%) | ✅ 3/3 | ✅ reward 1 | ✅ reward 0 | ✅ |
+| `zod-test-stringifykeynames-51f80f` | `stringifyKeyNames` | ✅ passes | ✅ fails | ✅ 4/4 (needs 75%) | ✅ 3/3 | ✅ reward 1 | ✅ reward 0 | ✅ |
 
 ## How to read this
 

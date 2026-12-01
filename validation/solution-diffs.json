@@ -314,6 +314,33 @@
     "present": true,
     "result_matches": true
   },
+  "jsoncpp-test-ourreader-adderror-c01485": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1210,
+    "lines_removed": 0,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-test-ourreader-readarray-56d8e5": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1098,
+    "lines_removed": 0,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-test-styledstreamwriter-unindent-9d38b2": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 851,
+    "lines_removed": 0,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "zod-bug-foldobjects-ed4597": {
     "applies": true,
     "files": 1,
@@ -391,6 +418,33 @@
     "files": 2,
     "lines_added": 2,
     "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-test-convertschema-9cf3d2": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1512,
+    "lines_removed": 0,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-test-foldobjects-435c5c": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 4876,
+    "lines_removed": 0,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-test-stringifykeynames-51f80f": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 4876,
+    "lines_removed": 0,
     "matches_expected": true,
     "present": true,
     "result_matches": true

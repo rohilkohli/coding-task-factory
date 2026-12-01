@@ -89,6 +89,12 @@
     "tasks": 1,
     "checked": "2026-11-27"
   },
+  "jsoncpp:test-writing:seed1": {
+    "identical": true,
+    "files": 57,
+    "tasks": 3,
+    "checked": "2026-12-01"
+  },
   "zod:bug-injection:issue:seed1": {
     "identical": true,
     "files": 32,
@@ -118,5 +124,11 @@
     "files": 18,
     "tasks": 1,
     "checked": "2026-11-27"
+  },
+  "zod:test-writing:seed1": {
+    "identical": true,
+    "files": 61,
+    "tasks": 3,
+    "checked": "2026-12-01"
   }
 }

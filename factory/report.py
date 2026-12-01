@@ -27,6 +27,7 @@ REASONS = {
     "too-few-wrong-fixes": "fewer than 3 wrong fixes could be built",
     "masked-bugs": "a partial fix passed (one bug hides another)",
     "oracle-unavailable": "test-writing: no upstream test module to build a reference test from",
+    "tests-not-removable": "test-writing: the failing tests could not be removed cleanly from the agent's copy",
     "oracle-invalid": "test-writing: reference test does not pass/fail as required",
     "oracle-not-rigorous": "test-writing: reference test rejects too few wrong implementations",
     "cheat-test-passes": "test-writing: a cheating test (no assertion / always fails / source peek) would earn credit",

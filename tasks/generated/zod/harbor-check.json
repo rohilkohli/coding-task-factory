@@ -1,6 +1,6 @@
 {
-  "tasks": 8,
-  "passed": 8,
+  "tasks": 11,
+  "passed": 11,
   "results": {
     "zod-bug-foldobjects-ed4597": {
       "oracle": 1,
@@ -38,6 +38,21 @@
       "ok": true
     },
     "zod-multi-makeuri-replay-4cae34": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
+    "zod-test-convertschema-9cf3d2": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
+    "zod-test-foldobjects-435c5c": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
+    "zod-test-stringifykeynames-51f80f": {
       "oracle": 1,
       "nop": 0,
       "ok": true

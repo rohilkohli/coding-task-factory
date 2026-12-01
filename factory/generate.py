@@ -69,6 +69,7 @@ from codeops import (Function, Site, cpp_header_doc, drop_functions, find_functi
                      removal_stub, test_function, test_module_path)
 from common import SOLUTION_DIFF_HEADER, _open_archive, file_diff  # noqa: E402
 from issue import Reporter, build as build_issue  # noqa: E402
+import testwriting  # noqa: E402
 from repos import REPOS, RepoConfig  # noqa: E402
 
 LOCK = threading.Lock()
@@ -734,7 +735,10 @@ def package_testwriting(cfg: RepoConfig, cand: Candidate, f2p: list[str], info: 
         shutil.rmtree(task)
     shutil.copytree(FACTORY / "templates" / cfg.name / "environment", task / "environment")
     (task / "environment" / "vendor").mkdir()
-    write_archive(cfg, upstream, {**info["edits"], "regression/README.md": TW_README},
+    lang = cfg.language
+    test_file = testwriting.TEST_FILE[lang]
+    readme = TW_README if lang == "python" else testwriting.readme(lang, info)
+    write_archive(cfg, upstream, {**info["edits"], "regression/README.md": readme},
                   task / "environment" / "vendor" / f"app-base.{cfg.archive_ext}")
     for extra in cfg.env_vendor:
         src = FACTORY / "vendor" / cfg.name / extra
@@ -742,7 +746,7 @@ def package_testwriting(cfg: RepoConfig, cand: Candidate, f2p: list[str], info: 
 
     shutil.copytree(FACTORY / "templates" / f"{cfg.name}-testwriting" / "tests", task / "tests")
     write_variants(task / "tests" / "variants", info["variants"])
-    (task / "tests" / "rigor.json").write_text(json.dumps({"min_rigor": info["min_rigor"]}) + "\n")
+    (task / "tests" / "rigor.json").write_text(json.dumps({"min_rigor": info["min_rigor"], **info["config"]}) + "\n")
     (task / "tests" / "vendor").mkdir()
     shutil.copy2(FACTORY / "vendor" / cfg.name / f"app-upstream.{cfg.archive_ext}", task / "tests" / "vendor")
     for extra in cfg.tests_vendor:
@@ -750,19 +754,21 @@ def package_testwriting(cfg: RepoConfig, cand: Candidate, f2p: list[str], info: 
         (shutil.copytree if src.is_dir() else shutil.copy2)(src, task / "tests" / "vendor" / extra)
     (task / "tests" / "test.sh").chmod(0o755)
 
-    sol = task / "solution" / "files" / "regression" / "test_regression.py"
+    sol = task / "solution" / "files" / "regression" / test_file
     sol.parent.mkdir(parents=True)
     sol.write_text(info["oracle"])
     (task / "solution" / "solve.sh").write_text(
         "#!/bin/bash\n# Reference solution: the upstream tests for this behaviour, as one regression file\n"
         f"# ({cfg.url} @ {cfg.commit}).\nset -euo pipefail\nmkdir -p /app/regression\n"
-        "cp /solution/files/regression/test_regression.py /app/regression/test_regression.py\n")
+        f"cp /solution/files/regression/{test_file} /app/regression/{test_file}\n")
     (task / "solution" / "solve.sh").chmod(0o755)
     (task / "solution" / "solution.diff").write_text(
-        SOLUTION_DIFF_HEADER + file_diff(None, info["oracle"], "regression/test_regression.py"))
-    (task / "instruction.md").write_text(testwriting_instruction(cfg, cand, info))
+        SOLUTION_DIFF_HEADER + file_diff(None, info["oracle"], f"regression/{test_file}"))
+    (task / "instruction.md").write_text(testwriting_instruction(cfg, cand, info) if lang == "python"
+                                         else testwriting.instruction(cfg, cand, info))
     diff = "".join("".join(difflib.unified_diff(texts.get(rel, (upstream / rel).read_text()).splitlines(keepends=True),
-                                                 new.splitlines(keepends=True), f"a/{rel}", f"b/{rel}"))
+                                                 (new or "").splitlines(keepends=True), f"a/{rel}",
+                                                 "/dev/null" if new is None else f"b/{rel}"))
                    for rel, new in sorted(info["edits"].items()))
     (task / "task_edit.diff").write_text(diff)
 
@@ -840,9 +846,12 @@ def write_variants(root: Path, variants: dict[str, dict[str, str]]) -> None:
 
 
 def screen_tests(cfg: RepoConfig, image: str, variants: dict[str, dict[str, str]],
-                 tests: dict[str, str]) -> dict:
-    """Grade candidate test files against the variants in the test-writing verifier (cached)."""
-    key = sha(image, json.dumps(variants, sort_keys=True), json.dumps(tests, sort_keys=True))
+                 tests: dict[str, str], config: dict | None = None) -> dict:
+    """Grade candidate test files against the variants in the test-writing verifier (cached).
+
+    `config` adds grader settings to rigor.json (zod: where the test file is placed)."""
+    key = sha(image, json.dumps(variants, sort_keys=True), json.dumps(tests, sort_keys=True),
+              *([json.dumps(config, sort_keys=True)] if config else []))
     cache = CACHE / cfg.name / "twruns" / f"{key}.json"
     if cache.exists():
         return json.loads(cache.read_text())
@@ -851,13 +860,19 @@ def screen_tests(cfg: RepoConfig, image: str, variants: dict[str, dict[str, str]
         write_variants(tmp / "variants", variants)
         (tmp / "cands").mkdir()
         for name, text in tests.items():
-            (tmp / "cands" / f"{name}.py").write_text(text)
+            (tmp / "cands" / f"{name}{testwriting.EXTENSION[cfg.language]}").write_text(text)
         (tmp / "out").mkdir()
+        config_args = ["--config", "/tests/rigor.json"]
+        mounts = []
+        if config:
+            (tmp / "cfg").mkdir()
+            (tmp / "cfg" / "rigor.json").write_text(json.dumps({"min_rigor": 0.75, **config}))
+            mounts, config_args = ["-v", f"{tmp / 'cfg'}:/cfg"], ["--config", "/cfg/rigor.json"]
         subprocess.run(["docker", "run", "--rm", "--network", "none",
-                        "-v", f"{tmp / 'variants'}:/tests/variants", "-v", f"{tmp / 'cands'}:/cands",
-                        "-v", f"{tmp / 'out'}:/out", image, "python3", "/tests/run_variants.py",
-                        "--tests-dir", "/cands", "--variants", "/tests/variants", "--config", "/tests/rigor.json",
-                        "--out", "/out"], capture_output=True, timeout=1800)
+                        "-v", f"{tmp / 'variants'}:/tests/variants", "-v", f"{tmp / 'cands'}:/cands", *mounts,
+                        "-v", f"{tmp / 'out'}:/out", image, *testwriting.RUNNER[cfg.language],
+                        "--tests-dir", "/cands", "--variants", "/tests/variants", *config_args,
+                        "--out", "/out"], capture_output=True, timeout=3600)
         out_file = tmp / "out" / "screening.json"
         result = json.loads(out_file.read_text()) if out_file.exists() else {}
     cache.parent.mkdir(parents=True, exist_ok=True)
@@ -1055,9 +1070,6 @@ def main() -> int:
 
     singles_stage = None
     if args.strategy == "test-writing":
-        if cfg.language != "python":
-            log("[FAIL] test-writing tasks are implemented for Python repositories (click) only")
-            return 1
         tw_image = testwriter_image(cfg)
         pool_target = args.count * 3
         pool, pool_records, pool_attempts = run_stage(
@@ -1074,20 +1086,32 @@ def main() -> int:
             attempts += 1
             rec = {"index": attempts, "id": cand.id, "file": cand.files[0], "function": cand.function_names,
                    "change": cand.description, "f2p": len(f2p)}
-            modules: dict[str, set[str]] = {}
-            for t in f2p:
-                if "::" in t and (upstream / test_module_path(t)).exists():
-                    modules.setdefault(test_module_path(t), set()).add(test_function(t))
-            top = sorted(m for m in modules if len(Path(m).parts) == 2)
-            if not top:
-                records.append({**rec, "status": "rejected", "reason": "oracle-unavailable"})
-                log(f"[--] (test) {cand.id:<62} rejected (oracle-unavailable)")
-                continue
-            best = max(top, key=lambda m: len(modules[m]))
-            oracle = oracle_module((upstream / best).read_text(), best[:-3].replace("/", "."), stable, all_ids)
-            edits = {cand.files[0]: apply_edits(texts, cand.edits)[cand.files[0]]}
-            for m, names in modules.items():
-                edits[m] = drop_functions((upstream / m).read_text(), names)
+            extra: dict = {}
+            if cfg.language == "python":
+                modules: dict[str, set[str]] = {}
+                for t in f2p:
+                    if "::" in t and (upstream / test_module_path(t)).exists():
+                        modules.setdefault(test_module_path(t), set()).add(test_function(t))
+                top = sorted(m for m in modules if len(Path(m).parts) == 2)
+                if not top:
+                    records.append({**rec, "status": "rejected", "reason": "oracle-unavailable"})
+                    log(f"[--] (test) {cand.id:<62} rejected (oracle-unavailable)")
+                    continue
+                best = max(top, key=lambda m: len(modules[m]))
+                oracle = oracle_module((upstream / best).read_text(), best[:-3].replace("/", "."), stable, all_ids)
+                edits = {cand.files[0]: apply_edits(texts, cand.edits)[cand.files[0]]}
+                for m, names in modules.items():
+                    edits[m] = drop_functions((upstream / m).read_text(), names)
+                config, removed = {}, sum(len(v) for v in modules.values())
+            else:  # TypeScript and C++: testwriting.py
+                buggy = {cand.files[0]: apply_edits(texts, cand.edits)[cand.files[0]]}
+                plan, reason = testwriting.plan(reporter, f2p, stable, buggy)
+                if plan is None:
+                    records.append({**rec, "status": "rejected", "reason": reason})
+                    log(f"[--] (test) {cand.id:<62} rejected ({reason})")
+                    continue
+                oracle, edits, config, removed = plan["oracle"], plan["edits"], plan["config"], plan["removed"]
+                extra = {k: plan[k] for k in ("source_test", "imports") if k in plan}
             _, sampled = wrong_fixes(cfg, cand, texts, random.Random(f"{adv_seed}:{cand.id}"), args.adversarial)
             killed = [(d, f) for d, f in sampled if d not in adv.get("survivors", [])]
             if len(killed) < args.min_wrong_fixes:
@@ -1097,8 +1121,9 @@ def main() -> int:
             variants = {"reference": {}, "buggy": {cand.files[0]: edits[cand.files[0]]}}
             for i, (_d, files_) in enumerate(killed, 1):
                 variants[f"wrong_{i}"] = files_
-            cheats = cheat_tests(cand, texts)
-            result = screen_tests(cfg, tw_image, variants, {"oracle": oracle, **cheats})
+            cheats = cheat_tests(cand, texts) if cfg.language == "python" else \
+                testwriting.cheats(cfg.language, cand, texts, config)
+            result = screen_tests(cfg, tw_image, variants, {"oracle": oracle, **cheats}, config or None)
             o = result.get("oracle", {})
             cheat_rewards = {k: result.get(k, {}).get("reward") for k in cheats}
             rec.update(oracle=o, cheats=cheat_rewards, wrong_implementations=len(killed))
@@ -1113,7 +1138,7 @@ def main() -> int:
                 continue
             info = {"edits": edits, "variants": variants, "oracle": oracle, "cheats": cheat_rewards,
                     "wrong_count": len(killed), "oracle_rigor": o.get("rigor"), "min_rigor": args.min_rigor,
-                    "removed_functions": sum(len(v) for v in modules.values())}
+                    "removed_functions": removed, "config": config, **extra}
             accepted_tw.append((cand, f2p, info))
             records.append({**rec, "status": "accepted"})
             log(f"[OK] (test) {cand.id:<62} accepted oracle_rigor={o.get('rigor')} cheats={cheat_rewards}")

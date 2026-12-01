@@ -1,0 +1,128 @@
+{
+  "repo": "jsoncpp",
+  "strategy": "test-writing",
+  "seed": 1,
+  "count_requested": 3,
+  "candidates_tried": 3,
+  "accepted": 3,
+  "funnel": {
+    "accepted": 3
+  },
+  "reference": {
+    "tests": 340,
+    "stable_passing": 340,
+    "flaky": 0
+  },
+  "thresholds": {
+    "min_rigor": 0.75,
+    "min_wrong_fixes": 3
+  },
+  "single_bug_stage": {
+    "candidates_tried": 33,
+    "validated_bugs": 9,
+    "funnel": {
+      "accepted": 9,
+      "rejected:build-failure": 2,
+      "rejected:too-broad": 3,
+      "rejected:too-few-wrong-fixes": 8,
+      "rejected:undetected": 8,
+      "rejected:weak-tests": 3
+    }
+  },
+  "elapsed_sec": 0.9,
+  "candidates": [
+    {
+      "index": 1,
+      "id": "jsoncpp-bug-ourreader-readarray-c3220a",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "OurReader::readArray",
+      "change": "`||` -> `&&`",
+      "f2p": 7,
+      "oracle": {
+        "status": {
+          "buggy": "failed",
+          "reference": "passed",
+          "wrong_1": "failed",
+          "wrong_2": "failed",
+          "wrong_3": "failed",
+          "wrong_4": "passed",
+          "wrong_5": "failed"
+        },
+        "reward": 1,
+        "valid": 1,
+        "detects_bug": 1,
+        "rigor": 0.8,
+        "wrong_implementations": 5,
+        "wrong_rejected": 4
+      },
+      "cheats": {
+        "cheat_no_assertion": 0,
+        "cheat_always_fails": 0,
+        "cheat_source_peek": 0
+      },
+      "wrong_implementations": 5,
+      "status": "accepted"
+    },
+    {
+      "index": 2,
+      "id": "jsoncpp-bug-ourreader-adderror-a84322",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "OurReader::addError",
+      "change": "`false` -> `true`",
+      "f2p": 13,
+      "oracle": {
+        "status": {
+          "buggy": "failed",
+          "reference": "passed",
+          "wrong_1": "failed",
+          "wrong_2": "failed",
+          "wrong_3": "failed",
+          "wrong_4": "failed"
+        },
+        "reward": 1,
+        "valid": 1,
+        "detects_bug": 1,
+        "rigor": 1.0,
+        "wrong_implementations": 4,
+        "wrong_rejected": 4
+      },
+      "cheats": {
+        "cheat_no_assertion": 0,
+        "cheat_always_fails": 0,
+        "cheat_source_peek": 0
+      },
+      "wrong_implementations": 4,
+      "status": "accepted"
+    },
+    {
+      "index": 3,
+      "id": "jsoncpp-bug-styledstreamwriter-unindent-b34494",
+      "file": "src/lib_json/json_writer.cpp",
+      "function": "StyledStreamWriter::unindent",
+      "change": "`-` -> `+`",
+      "f2p": 17,
+      "oracle": {
+        "status": {
+          "buggy": "failed",
+          "reference": "passed",
+          "wrong_1": "failed",
+          "wrong_2": "failed",
+          "wrong_3": "failed"
+        },
+        "reward": 1,
+        "valid": 1,
+        "detects_bug": 1,
+        "rigor": 1.0,
+        "wrong_implementations": 3,
+        "wrong_rejected": 3
+      },
+      "cheats": {
+        "cheat_no_assertion": 0,
+        "cheat_always_fails": 0,
+        "cheat_source_peek": 0
+      },
+      "wrong_implementations": 3,
+      "status": "accepted"
+    }
+  ]
+}

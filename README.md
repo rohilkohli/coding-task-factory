@@ -41,7 +41,7 @@ without human or LLM input:
 | `bug-injection` | one realistic single-token defect inside a function (`<` → `<=`, `==` → `!=`, `&&` → `\|\|`, dropped `not`/`!`, `true` → `false`, off-by-one literal) | find and fix the regression; the failing tests are listed |
 | `function-removal` | a function body replaced by a "not implemented" stub; signature and docs kept (for C++, the docs come from the public header) | re-implement the function |
 | `multi-bug` | 2–3 individually validated defects in different functions, preferably different files | find and fix every defect; fixing only some still fails (partial credit reported per defect) |
-| `test-writing` (Python) | a validated defect is injected and **the upstream tests that catch it are removed** | write `/app/regression/test_regression.py` that exposes the defect; graded for *rigor* (below) |
+| `test-writing` | a validated defect is injected and **the upstream tests that catch it are removed** | write a regression test that exposes the defect (pytest file, vitest file or C++ program); graded for *rigor* (below) |
 | `bug-injection` / `multi-bug` with `--issue` | the same validated defects, but the instruction is **a user's bug report** and the failing tests are removed from the agent's copy | reproduce the bug from the report, find the cause and fix it (below) |
 
 Functions and mutation sites are found with each language's own parser.
@@ -114,6 +114,18 @@ measures exactly that. A test-writing task is kept only if:
 - three cheating tests earn 0: one without assertions, one that always fails,
   and one that only checks the source text around the defect.
 
+It works the same way in all three languages; only the test format changes:
+
+| Repository | The agent writes | The grader |
+|---|---|---|
+| click | `regression/test_regression.py` (pytest) | runs it from `tests/`, so the project's fixtures apply |
+| zod | `regression/regression.test.ts` (vitest) | places it next to the upstream test file it replaces, so the same imports work; type checking off |
+| jsoncpp | `regression/regression.cpp`, a program that exits 0 when the behaviour is correct | compiles it once with the jsontest harness, links it against the reference library objects (recompiling only the file a variant changes) and runs it |
+
+The reference test is the upstream test file (click, zod) or the upstream unit
+suite restricted to the affected test fixtures (jsoncpp). Tests that are not
+stable in two reference runs are left out of it.
+
 **Per-defect partial credit.** Multi-bug tasks keep a strict binary `reward`
 and also report `defects_fixed`, `defects_total`, `partial_credit` and
 `defect_<i>_fixed`. Each defect is judged by the tests it breaks on its own.
@@ -123,19 +135,19 @@ For example, on a 3-defect task, fixing only one defect gives
 **Rigor certificate.** `factory/certify.py` writes `RIGOR.md`, which checks
 every task for rigor (construction), reliability (evaluation) and
 reproducibility (release) from evidence on disk. It also includes a
-contamination disclosure. All 44 tasks (3 hand-made, 41 generated) currently
+contamination disclosure. All 50 tasks (3 hand-made, 47 generated) currently
 pass every applicable check.
 
 **Validation matrix.** `validation/MATRIX.md` shows, for every task, the three
 states the challenge asks for: the original code passes the target tests, the
 code given to the solver fails them, and the reference solution passes them
 again in Harbor (with the do-nothing agent scoring 0, the rest of the test
-suite still passing and wrong solutions rejected). All 44 tasks pass.
+suite still passing and wrong solutions rejected). All 50 tasks pass.
 
 **Reference solution as a patch.** Every task's `solution/solution.diff` is the
 reference solution as one patch against the code the solver receives.
 `factory/solution_diff.py` applies each patch with `git apply` and checks that
-the result is byte-identical to the reference files (44/44).
+the result is byte-identical to the reference files (50/50).
 
 **Difficulty score.** This is a static, pre-run estimate. Published studies
 find that task difficulty is predicted mainly by patch fragmentation and patch
@@ -157,28 +169,28 @@ runs Harbor's oracle and no-op agents over a generated set, and
 
 ### Generated batch (seed 1), see `tasks/generated/REPORT.md`
 
-- **41 tasks accepted from 221 candidates.** This count includes the
+- **47 tasks accepted from 297 candidates.** This count includes the
   single-bug pools that multi-bug and test-writing tasks are built from.
-  Rejections: 42 went undetected, 38 had too few wrong fixes, 35 had weak
-  tests, 8 were too broad, 6 failed to build and 5 timed out. Test-writing
-  added 5 more: 3 reference tests were not rigorous enough, 1 was invalid
-  and 1 task could be passed by a cheating test. Bug reports added 4 more:
-  2 had no clean reproduction and 2 had failing tests that could not be
-  removed cleanly.
-- **3 languages:** Python 18, C++ 15, TypeScript 8.
+  Rejections: 63 went undetected, 53 had too few wrong fixes, 41 had weak
+  tests, 11 were too broad, 8 failed to build and 6 timed out. Test-writing
+  added 9 more: 4 reference tests were not rigorous enough, 1 was invalid,
+  2 tasks could be passed by a cheating test and 2 had failing tests that
+  could not be removed cleanly. Bug reports added 4 more: 2 had no clean
+  reproduction and 2 had failing tests that could not be removed cleanly.
+- **3 languages:** Python 18, C++ 18, TypeScript 11.
 - **5 kinds:** 8 bug-injection, 8 function-removal, 7 multi-bug (two of
-  them have 3 defects), 3 test-writing and 15 bug-report tasks (8 single
-  bug, 7 multi-bug). 14 of the 15 bug-report tasks share their defects with
-  a plain task, so the same bug appears in both forms.
-- **Coverage:** 18 source files and 36 distinct functions.
-- **Difficulty (static score):** 9 easy, 16 medium and 16 hard. The first
+  them have 3 defects), 9 test-writing (3 per repository) and 15 bug-report
+  tasks (8 single bug, 7 multi-bug). 14 of the 15 bug-report tasks share
+  their defects with a plain task, so the same bug appears in both forms.
+- **Coverage:** 19 source files and 40 distinct functions.
+- **Difficulty (static score):** 9 easy, 22 medium and 16 hard. The first
   batch had no hard tasks.
 - **Partial fixes:** every multi-bug task rejects every partial fix. That is
   2 partial fixes for 2-bug tasks and 6 for 3-bug tasks.
 - **Harbor checks:** all tasks pass `harbor lint`, and Harbor's oracle (= 1)
   and no-op (= 0) runs.
 - **Reproducibility:** the same seed gives byte-identical tasks.
-  `repro_check.py` confirmed this for all 20 repo/strategy combinations in
+  `repro_check.py` confirmed this for all 22 repo/strategy combinations in
   the batch, bug-report runs included (`validation/repro-checks.json`).
 
 **Effect of the round-2 improvements**, compared with the first batch:
@@ -223,6 +235,7 @@ RIGOR.md                     rigor certificate for every task
 factory/
   generate.py                the task factory: find, mutate, validate, package
   issue.py                   issue-report tasks: bug reports from real failure output, hidden tests
+  testwriting.py             test-writing tasks for zod (vitest) and jsoncpp (C++ program)
   ts_tests.mjs               finds and removes vitest test blocks (TypeScript compiler API)
   repos.py                   per-repository settings (add a repository here)
   certify.py                 writes RIGOR.md and validation/MATRIX.md from evidence on disk

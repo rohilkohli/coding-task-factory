@@ -2,42 +2,42 @@
 
 Every task in this repository was checked against the criteria below. Each check is computed by `factory/certify.py` from evidence on disk: Harbor runs, calibration and adversarial reports, generation reports, task files and recorded reproducibility checks. Checks are grouped by the three pillars proposed for trustworthy code benchmarks: rigor, reliability and reproducibility (see `docs/innovation-research.md`). A check with no evidence shows as *unknown*, never as passed.
 
-**Tasks certified: 44** (3 hand-made, 41 generated)
+**Tasks certified: 50** (3 hand-made, 47 generated)
 
 ## Rigor (construction)
 
 | Check | Pass | Fail | Unknown | N/A |
 |---|---|---|---|---|
-| Reference solution scores 1 in Harbor (oracle agent) | 44 | 0 | 0 | 0 |
-| Untouched task scores 0 in Harbor (no-op agent) | 44 | 0 | 0 | 0 |
-| Changed code is asserted by at least one fail-to-pass test | 44 | 0 | 0 | 0 |
-| At least 75% of plausible wrong solutions are rejected | 44 | 0 | 0 | 0 |
-| Every partial fix is rejected (multi-bug) | 14 | 0 | 0 | 30 |
-| Pass-to-pass regression suite guards the rest of the code | 41 | 0 | 0 | 3 |
-| Reference patch (`solution/solution.diff`) applies cleanly and reproduces the reference files | 44 | 0 | 0 | 0 |
-| Bug report quotes no changed line or file, and the failing tests are hidden from the solver (issue-report tasks) | 15 | 0 | 0 | 29 |
+| Reference solution scores 1 in Harbor (oracle agent) | 50 | 0 | 0 | 0 |
+| Untouched task scores 0 in Harbor (no-op agent) | 50 | 0 | 0 | 0 |
+| Changed code is asserted by at least one fail-to-pass test | 50 | 0 | 0 | 0 |
+| At least 75% of plausible wrong solutions are rejected | 50 | 0 | 0 | 0 |
+| Every partial fix is rejected (multi-bug) | 14 | 0 | 0 | 36 |
+| Pass-to-pass regression suite guards the rest of the code | 41 | 0 | 0 | 9 |
+| Reference patch (`solution/solution.diff`) applies cleanly and reproduces the reference files | 50 | 0 | 0 | 0 |
+| Bug report quotes no changed line or file, and the failing tests are hidden from the solver (issue-report tasks) | 15 | 0 | 0 | 35 |
 
 ## Reliability (evaluation)
 
 | Check | Pass | Fail | Unknown | N/A |
 |---|---|---|---|---|
-| Reference run twice; flaky tests excluded from grading | 44 | 0 | 0 | 0 |
-| Grading in a separate sandbox that only receives the agent's output | 44 | 0 | 0 | 0 |
-| `harbor lint` reports no findings | 44 | 0 | 0 | 0 |
+| Reference run twice; flaky tests excluded from grading | 50 | 0 | 0 | 0 |
+| Grading in a separate sandbox that only receives the agent's output | 50 | 0 | 0 | 0 |
+| `harbor lint` reports no findings | 50 | 0 | 0 | 0 |
 
 ## Reproducibility (release)
 
 | Check | Pass | Fail | Unknown | N/A |
 |---|---|---|---|---|
-| Base images pinned by SHA-256 digest | 44 | 0 | 0 | 0 |
-| Builds offline (no package downloads in Dockerfiles) | 44 | 0 | 0 | 0 |
-| Source repository and commit recorded | 44 | 0 | 0 | 0 |
-| Same seed regenerates byte-identical tasks (repro_check) | 41 | 0 | 0 | 3 |
+| Base images pinned by SHA-256 digest | 50 | 0 | 0 | 0 |
+| Builds offline (no package downloads in Dockerfiles) | 50 | 0 | 0 | 0 |
+| Source repository and commit recorded | 50 | 0 | 0 | 0 |
+| Same seed regenerates byte-identical tasks (repro_check) | 47 | 0 | 0 | 3 |
 
 ## Wrong-solution kill rate
 
-- **Acceptance gate:** every generated task must reject at least 75% of its plausible wrong solutions. 44/44 tasks pass this gate.
-- **Stricter 95% floor:** 26/44 tasks also meet the 95% floor used to audit hardware-design benchmarks. Tasks below it are still accepted; their surviving wrong solutions are listed in the generation reports.
+- **Acceptance gate:** every generated task must reject at least 75% of its plausible wrong solutions. 50/50 tasks pass this gate.
+- **Stricter 95% floor:** 32/50 tasks also meet the 95% floor used to audit hardware-design benchmarks. Tasks below it are still accepted; their surviving wrong solutions are listed in the generation reports.
 
 ## Contamination disclosure
 
@@ -90,6 +90,9 @@ Every task in this repository was checked against the criteria below. Each check
 | `jsoncpp-multi-writearrayvalue-readnumber-bfed51-issue` | generated/jsoncpp | multi-bug (issue report) | 0.875 | yes |
 | `jsoncpp-multi-writeindent-decodenumber-dfc945` | generated/jsoncpp | multi-bug | 0.875 | yes |
 | `jsoncpp-multi-writeindent-decodenumber-dfc945-issue` | generated/jsoncpp | multi-bug (issue report) | 0.875 | yes |
+| `jsoncpp-test-ourreader-adderror-c01485` | generated/jsoncpp | test-writing | 1.0 | yes |
+| `jsoncpp-test-ourreader-readarray-56d8e5` | generated/jsoncpp | test-writing | 1.0 | yes |
+| `jsoncpp-test-styledstreamwriter-unindent-9d38b2` | generated/jsoncpp | test-writing | 1.0 | yes |
 | `zod-bug-foldobjects-ed4597` | generated/zod | bug-injection | 0.75 | yes |
 | `zod-bug-foldobjects-ed4597-issue` | generated/zod | bug-injection (issue report) | 0.75 | yes |
 | `zod-bug-helperfn-be74f3` | generated/zod | bug-injection | 1.0 | yes |
@@ -98,3 +101,6 @@ Every task in this repository was checked against the criteria below. Each check
 | `zod-impl-run-e275bb` | generated/zod | function-removal | 1.0 | yes |
 | `zod-multi-initializer-objectprocessor-734699-issue` | generated/zod | multi-bug (issue report) | 1.0 | yes |
 | `zod-multi-makeuri-replay-4cae34` | generated/zod | multi-bug | 0.833 | yes |
+| `zod-test-convertschema-9cf3d2` | generated/zod | test-writing | 1.0 | yes |
+| `zod-test-foldobjects-435c5c` | generated/zod | test-writing | 1.0 | yes |
+| `zod-test-stringifykeynames-51f80f` | generated/zod | test-writing | 1.0 | yes |

@@ -1,0 +1,37 @@
+--- a/packages/zod/src/v4/classic/from-json-schema.ts
++++ b/packages/zod/src/v4/classic/from-json-schema.ts
+@@ -878,7 +878,7 @@
+   }
+ 
+   // `propertyNames` and `contains` are enforced by a guard, which `toJSONSchema` cannot infer, so the original keyword is carried as metadata to keep the round-trip lossless. Only where it was actually applied: on any other type it is inert, and on a `$ref` the metadata would land on the target every reference shares. A carried subschema is copied verbatim while the root `$defs` stay behind, so one holding a `$ref` is dropped rather than emitted as a dangling reference.
+-  if (schema.type === "object" && schema.$ref === undefined) {
++  if (schema.type === "object" || schema.$ref === undefined) {
+     if (schema.propertyNames !== undefined && !containsRef(schema.propertyNames)) {
+       extraMeta.propertyNames = schema.propertyNames;
+     }
+--- a/packages/zod/src/v4/classic/tests/from-json-schema.test.ts
++++ b/packages/zod/src/v4/classic/tests/from-json-schema.test.ts
+@@ -641,23 +641,6 @@
+   expect(fromJSONSchema({ type: "object", propertyNames: true }).parse({ anything: 1 })).toEqual({ anything: 1 });
+ });
+ 
+-test("propertyNames metadata is not attached where it is inert", () => {
+-  // Not an object: nothing enforces it, so it must not be advertised either.
+-  expect(z.toJSONSchema(fromJSONSchema({ type: "string", propertyNames: { enum: ["a"] } }))).not.toHaveProperty(
+-    "propertyNames"
+-  );
+-
+-  // A $ref target is shared by every reference to it; metadata must not leak onto it.
+-  const shared = z.toJSONSchema(
+-    fromJSONSchema({
+-      $defs: { N: { type: "object", properties: { v: { type: "string" } } } },
+-      type: "object",
+-      properties: { a: { $ref: "#/$defs/N", propertyNames: { enum: ["v"] } }, b: { $ref: "#/$defs/N" } },
+-    })
+-  ) as any;
+-  expect(shared.properties.b).not.toHaveProperty("propertyNames");
+-});
+-
+ test("propertyNames survives a toJSONSchema round trip", () => {
+   const roundTripped = z.toJSONSchema(
+     fromJSONSchema({

@@ -19,22 +19,25 @@
 | jsoncpp | multi-bug (2 bugs) | 1 | 3 | 2 | no rejected groups; single-bug pool: 6 validated from 33 (8 undetected, 7 too-few-wrong-fixes, 6 weak-tests, 2 build-failure, 2 too-broad, 1 hangs) | 0.1 min (cached re-run) |
 | jsoncpp | multi-bug (3 bugs), issue report | 1 | 2 | 1 | 1 issue-no-reproduction; single-bug pool: 6 validated from 42 (11 too-few-wrong-fixes, 10 weak-tests, 7 undetected, 4 too-broad, 2 build-failure) | 0.1 min (cached re-run) |
 | jsoncpp | multi-bug (3 bugs) | 1 | 2 | 1 | no rejected groups; single-bug pool: 6 validated from 42 (11 too-few-wrong-fixes, 10 weak-tests, 7 undetected, 4 too-broad, 2 build-failure) | 0.0 min (cached re-run) |
+| jsoncpp | test-writing | 1 | 3 | 3 | no rejected groups; single-bug pool: 9 validated from 33 (8 too-few-wrong-fixes, 8 undetected, 3 too-broad, 3 weak-tests, 2 build-failure) | 0.0 min (cached re-run) |
 | zod | bug-injection, issue report | 1 | 6 | 2 | 3 undetected, 1 issue-tests-not-removable | 0.4 min (cached re-run) |
 | zod | bug-injection | 1 | 6 | 2 | 3 undetected | 6.8 min |
 | zod | function-removal | 1 | 15 | 2 | 7 too-few-wrong-fixes, 5 weak-tests, 1 too-broad | 13.6 min |
 | zod | multi-bug (2 bugs), issue report | 1 | 2 | 1 | 1 issue-tests-not-removable; single-bug pool: 4 validated from 13 (5 undetected, 3 too-few-wrong-fixes) | 1.2 min |
 | zod | multi-bug (2 bugs) | 1 | 2 | 1 | no rejected groups; single-bug pool: 4 validated from 13 (5 undetected, 3 too-few-wrong-fixes) | 0.1 min (cached re-run) |
+| zod | test-writing | 1 | 7 | 3 | 2 tests-not-removable, 1 cheat-test-passes, 1 oracle-not-rigorous; single-bug pool: 9 validated from 33 (13 undetected, 7 too-few-wrong-fixes, 3 weak-tests, 1 hangs) | 19.6 min |
 
-**Total: 41 tasks accepted from 221 candidates.** Issue-report versions are built from the same candidates as the plain runs, so they add tasks but no new candidates. Rejection reasons:
-- 42 × undetected: no test notices the change
-- 8 × too-broad: change breaks too much of the suite
-- 6 × build-failure: code no longer builds/loads
-- 5 × hangs: run exceeded the time limit (hang or extreme slowdown)
-- 35 × weak-tests: tests accept too many wrong fixes
-- 38 × too-few-wrong-fixes: fewer than 3 wrong fixes could be built
+**Total: 47 tasks accepted from 297 candidates.** Issue-report versions are built from the same candidates as the plain runs, so they add tasks but no new candidates. Rejection reasons:
+- 63 × undetected: no test notices the change
+- 11 × too-broad: change breaks too much of the suite
+- 8 × build-failure: code no longer builds/loads
+- 6 × hangs: run exceeded the time limit (hang or extreme slowdown)
+- 41 × weak-tests: tests accept too many wrong fixes
+- 53 × too-few-wrong-fixes: fewer than 3 wrong fixes could be built
+- 2 × tests-not-removable: test-writing: the failing tests could not be removed cleanly from the agent's copy
 - 1 × oracle-invalid: test-writing: reference test does not pass/fail as required
-- 3 × oracle-not-rigorous: test-writing: reference test rejects too few wrong implementations
-- 1 × cheat-test-passes: test-writing: a cheating test (no assertion / always fails / source peek) would earn credit
+- 4 × oracle-not-rigorous: test-writing: reference test rejects too few wrong implementations
+- 2 × cheat-test-passes: test-writing: a cheating test (no assertion / always fails / source peek) would earn credit
 - 2 × issue-no-reproduction: issue report: no failing test gives a short reproduction with a usable failure message that does not reveal the fix
 - 2 × issue-tests-not-removable: issue report: some failing tests could not be removed cleanly from the solver's copy
 
@@ -75,6 +78,9 @@
 | `jsoncpp-multi-writearrayvalue-readnumber-bfed51-issue` | cpp | multi-bug (issue report) | `StyledStreamWriter::writeArrayValue, Reader::readNumber` | StyledStreamWriter::writeArrayValue: `==` -> `!=`; Reader::readNumber: `==` -> `!=` | 2 | 78 | 262 | 7/8 (incl. 2 partial) | hard (4) |
 | `jsoncpp-multi-writeindent-decodenumber-dfc945` | cpp | multi-bug | `StyledWriter::writeIndent, Reader::decodeNumber` | StyledWriter::writeIndent: `1` -> `2`; Reader::decodeNumber: `0` -> `1` | 2 | 85 | 255 | 7/8 (incl. 2 partial) | hard (3) |
 | `jsoncpp-multi-writeindent-decodenumber-dfc945-issue` | cpp | multi-bug (issue report) | `StyledWriter::writeIndent, Reader::decodeNumber` | StyledWriter::writeIndent: `1` -> `2`; Reader::decodeNumber: `0` -> `1` | 2 | 85 | 255 | 7/8 (incl. 2 partial) | hard (4) |
+| `jsoncpp-test-ourreader-adderror-c01485` | cpp | test-writing | `OurReader::addError` | `false` -> `true` | 1 | 13 | 0 | 3/3 cheat tests; hidden wrong impls: 4, reference test rigor 1.0 | medium (1) |
+| `jsoncpp-test-ourreader-readarray-56d8e5` | cpp | test-writing | `OurReader::readArray` | `\|\|` -> `&&` | 1 | 7 | 0 | 3/3 cheat tests; hidden wrong impls: 5, reference test rigor 0.8 | medium (2) |
+| `jsoncpp-test-styledstreamwriter-unindent-9d38b2` | cpp | test-writing | `StyledStreamWriter::unindent` | `-` -> `+` | 1 | 17 | 0 | 3/3 cheat tests; hidden wrong impls: 3, reference test rigor 1.0 | medium (1) |
 | `zod-bug-foldobjects-ed4597` | typescript | bug-injection | `foldObjects` | `===` -> `!==` | 1 | 3 | 5542 | 3/4 | easy (0) |
 | `zod-bug-foldobjects-ed4597-issue` | typescript | bug-injection (issue report) | `foldObjects` | `===` -> `!==` | 1 | 3 | 5542 | 3/4 | medium (1) |
 | `zod-bug-helperfn-be74f3` | typescript | bug-injection | `helperFn` | `0` -> `1` | 1 | 5 | 5540 | 3/3 | easy (0) |
@@ -83,14 +89,17 @@
 | `zod-impl-run-e275bb` | typescript | function-removal | `run` | body removed (13 lines) | 1 | 57 | 5488 | 4/4 | medium (1) |
 | `zod-multi-initializer-objectprocessor-734699-issue` | typescript | multi-bug (issue report) | `initializer, objectProcessor` | initializer: `false` -> `true`; objectProcessor: `>` -> `>=` | 2 | 4 | 5541 | 6/6 (incl. 2 partial) | hard (4) |
 | `zod-multi-makeuri-replay-4cae34` | typescript | multi-bug | `makeURI, replay` | makeURI: `===` -> `!==`; replay: `1` -> `0` | 2 | 190 | 5355 | 5/6 (incl. 2 partial) | hard (3) |
+| `zod-test-convertschema-9cf3d2` | typescript | test-writing | `convertSchema` | `&&` -> `\|\|` | 1 | 1 | 0 | 3/3 cheat tests; hidden wrong impls: 3, reference test rigor 1 | medium (2) |
+| `zod-test-foldobjects-435c5c` | typescript | test-writing | `foldObjects` | `0` -> `1` | 1 | 2 | 0 | 3/3 cheat tests; hidden wrong impls: 3, reference test rigor 1 | medium (2) |
+| `zod-test-stringifykeynames-51f80f` | typescript | test-writing | `stringifyKeyNames` | `&&` -> `\|\|` | 1 | 7 | 0 | 3/3 cheat tests; hidden wrong impls: 4, reference test rigor 1 | medium (1) |
 
 ## Diversity
 
-- Languages: {'python': 18, 'cpp': 15, 'typescript': 8}
-- Task kinds: {'bug-injection': 8, 'bug-injection (issue report)': 8, 'function-removal': 8, 'multi-bug': 7, 'multi-bug (issue report)': 7, 'test-writing': 3}
-- Difficulty (static score: locations, files, lines, failure signal): {'easy': 9, 'medium': 16, 'hard': 16}
-- Distinct source files: 18; distinct functions: 36
+- Languages: {'python': 18, 'cpp': 18, 'typescript': 11}
+- Task kinds: {'bug-injection': 8, 'bug-injection (issue report)': 8, 'function-removal': 8, 'multi-bug': 7, 'multi-bug (issue report)': 7, 'test-writing': 9}
+- Difficulty (static score: locations, files, lines, failure signal): {'easy': 9, 'medium': 22, 'hard': 16}
+- Distinct source files: 19; distinct functions: 40
 
 ## Harbor verification
 
-41/41 generated tasks pass Harbor's oracle (=1) and no-op (=0) runs.
+47/47 generated tasks pass Harbor's oracle (=1) and no-op (=0) runs.
