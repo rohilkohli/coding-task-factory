@@ -1,0 +1,16 @@
+# Reference solution as a patch: apply from /app with `git apply solution/solution.diff`
+# (or `patch -p1`). It turns the code the agent receives into the reference code.
+--- a/packages/zod/src/v4/core/util.ts
++++ b/packages/zod/src/v4/core/util.ts
+@@ -983,7 +983,10 @@
+ 
+ /** Gives each issue from `start` on its own path, since receivers prefix a path in place. */
+ export function ownPaths(issues: errors.$ZodRawIssue[], start: number): void {
+-  throw new Error("not implemented");
++  for (let i = start; i < issues.length; i++) {
++    const iss = issues[i] as any;
++    if (iss.path) iss.path = iss.path.slice();
++  }
+ }
+ 
+ export function finalizeIssue(

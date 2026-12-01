@@ -1,0 +1,263 @@
+{
+  "click-bug-make-default-short-help-751aba": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-bug-progressbar-make-step-136663": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-bug-usageerror-show-eecb2f": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-datetime-type": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 77,
+    "lines_removed": 0,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-impl-command-get-short-help-str-c209c9": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 11,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-impl-group-group-277cba": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 26,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-impl-zshcomplete-get-completion-args-c2d85a": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 10,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-multi-format-pos-resolve-incomplete-02fc06": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 2,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-multi-init-eta-format-message-dc9e6a": {
+    "applies": true,
+    "files": 3,
+    "lines_added": 3,
+    "lines_removed": 3,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-multi-wrap-chunks-normalize-choice-da1e60": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 2,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-test-parameter-get-default-a03ebe": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 548,
+    "lines_removed": 0,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-test-pipepager-547cd1": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1919,
+    "lines_removed": 0,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "click-test-textwrapper-wrap-chunks-599ced": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 758,
+    "lines_removed": 0,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-bug-fastwriter-writevalue-be51db": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-bug-ourreader-getlocationlineandcolumn-e0d025": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-bug-value-czstring-operator-95f29e": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-impl-builtstyledstreamwriter-writewithindent-46b8db": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 4,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-impl-ourreader-readcppstylecomment-fcbe5f": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 13,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-impl-path-resolve-087a97": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 15,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-multi-unindent-isconvertibleto-readarray-bd1d50": {
+    "applies": true,
+    "files": 3,
+    "lines_added": 3,
+    "lines_removed": 3,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-multi-writearrayvalue-readnumber-bfed51": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 2,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-multi-writeindent-decodenumber-dfc945": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 2,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "jsoncpp-special-floats": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 70,
+    "lines_removed": 4,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-bug-foldobjects-ed4597": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-bug-helperfn-be74f3": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 1,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-iban-format": {
+    "applies": true,
+    "files": 7,
+    "lines_added": 104,
+    "lines_removed": 0,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-impl-ownpaths-c21831": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 4,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-impl-run-e275bb": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 14,
+    "lines_removed": 1,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
+  "zod-multi-makeuri-replay-4cae34": {
+    "applies": true,
+    "files": 2,
+    "lines_added": 2,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  }
+}

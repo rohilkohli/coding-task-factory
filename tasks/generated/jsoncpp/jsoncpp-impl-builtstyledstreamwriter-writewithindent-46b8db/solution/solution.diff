@@ -1,0 +1,24 @@
+# Reference solution as a patch: apply from /app with `git apply solution/solution.diff`
+# (or `patch -p1`). It turns the code the agent receives into the reference code.
+--- a/src/lib_json/json_writer.cpp
++++ b/src/lib_json/json_writer.cpp
+@@ -4,7 +4,6 @@
+ // See file LICENSE for detail or copy at http://jsoncpp.sourceforge.net/LICENSE
+ 
+ #if !defined(JSON_IS_AMALGAMATION)
+-#include <stdexcept>
+ #include "json_tool.h"
+ #include <json/writer.h>
+ #endif // if !defined(JSON_IS_AMALGAMATION)
+@@ -1041,7 +1040,10 @@
+ }
+ 
+ void BuiltStyledStreamWriter::writeWithIndent(String const& value) {
+-  throw std::logic_error("not implemented");
++  if (!indented_)
++    writeIndent();
++  *sout_ << value;
++  indented_ = false;
+ }
+ 
+ void BuiltStyledStreamWriter::indent() { indentString_ += indentation_; }

@@ -5,6 +5,8 @@ Conventions every factory task follows:
                                               with the feature removed
   * solution/files/                           files the reference solution
                                               writes, relative to /app
+  * solution/solution.diff                    the same reference solution as a
+                                              patch against the agent's /app
   * task.toml artifacts[*].source             the only paths copied from the
                                               agent sandbox into the verifier
   * tests/test.sh                             writes /logs/verifier/results.json
@@ -13,6 +15,7 @@ Conventions every factory task follows:
 
 from __future__ import annotations
 
+import difflib
 import io
 import json
 import shutil
@@ -35,6 +38,21 @@ def artifact_sources(task: Path) -> list[str]:
 
 def artifact_rel_paths(task: Path) -> list[Path]:
     return [Path(src).relative_to("/app") for src in artifact_sources(task)]
+
+
+def file_diff(before: str | None, after: str | None, rel: str) -> str:
+    """Unified diff of one file, applicable with `git apply` / `patch -p1`.
+
+    None means the file does not exist on that side (new or deleted file).
+    A missing final newline is marked the way diff/git expect."""
+    lines = difflib.unified_diff((before or "").splitlines(keepends=True), (after or "").splitlines(keepends=True),
+                                 "/dev/null" if before is None else f"a/{rel}",
+                                 "/dev/null" if after is None else f"b/{rel}")
+    return "".join(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n" for line in lines)
+
+
+SOLUTION_DIFF_HEADER = ("# Reference solution as a patch: apply from /app with `git apply solution/solution.diff`\n"
+                        "# (or `patch -p1`). It turns the code the agent receives into the reference code.\n")
 
 
 def _open_archive(path: Path) -> tarfile.TarFile:

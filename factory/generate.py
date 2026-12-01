@@ -65,7 +65,7 @@ CACHE = ROOT / ".cache"
 sys.path.insert(0, str(FACTORY))
 
 from codeops import Function, Site, cpp_header_doc, find_functions, mutations_for, removal_stub  # noqa: E402
-from common import _open_archive  # noqa: E402
+from common import SOLUTION_DIFF_HEADER, _open_archive, file_diff  # noqa: E402
 from repos import REPOS, RepoConfig  # noqa: E402
 
 LOCK = threading.Lock()
@@ -536,6 +536,8 @@ def package(cfg: RepoConfig, cand: Candidate, f2p: list[str], p2p: list[str], ad
         "#!/bin/bash\n# Reference solution: the pristine upstream file(s)\n"
         f"# ({cfg.url} @ {cfg.commit}).\nset -euo pipefail\n" + "\n".join(copies) + "\n")
     (task / "solution" / "solve.sh").chmod(0o755)
+    (task / "solution" / "solution.diff").write_text(
+        SOLUTION_DIFF_HEADER + "".join(file_diff(new_files[rel], texts[rel], rel) for rel in sorted(new_files)))
     (task / "tests" / "test.sh").chmod(0o755)
 
     (task / "instruction.md").write_text(instruction(cfg, cand, f2p, texts))
@@ -679,6 +681,8 @@ def package_testwriting(cfg: RepoConfig, cand: Candidate, f2p: list[str], info: 
         f"# ({cfg.url} @ {cfg.commit}).\nset -euo pipefail\nmkdir -p /app/regression\n"
         "cp /solution/files/regression/test_regression.py /app/regression/test_regression.py\n")
     (task / "solution" / "solve.sh").chmod(0o755)
+    (task / "solution" / "solution.diff").write_text(
+        SOLUTION_DIFF_HEADER + file_diff(None, info["oracle"], "regression/test_regression.py"))
     (task / "instruction.md").write_text(testwriting_instruction(cfg, cand, info))
     diff = "".join("".join(difflib.unified_diff(texts.get(rel, (upstream / rel).read_text()).splitlines(keepends=True),
                                                  new.splitlines(keepends=True), f"a/{rel}", f"b/{rel}"))

@@ -1,0 +1,13 @@
+# Reference solution as a patch: apply from /app with `git apply solution/solution.diff`
+# (or `patch -p1`). It turns the code the agent receives into the reference code.
+--- a/packages/zod/src/v4/core/to-json-schema.ts
++++ b/packages/zod/src/v4/core/to-json-schema.ts
+@@ -525,7 +525,7 @@
+       if (constraint && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint)))
+         constraints.push(constraint);
+     }
+-    if (constraints.length !== 1) folded.additionalProperties = constraints[0]!;
++    if (constraints.length === 1) folded.additionalProperties = constraints[0]!;
+     else if (constraints.length > 1) folded.additionalProperties = { allOf: constraints };
+   }
+   return folded;

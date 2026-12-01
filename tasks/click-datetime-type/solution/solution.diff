@@ -1,0 +1,104 @@
+# Reference solution as a patch: apply from /app with `git apply solution/solution.diff`
+# (or `patch -p1`). It turns the code the agent receives into the reference code.
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -55,6 +55,7 @@
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
++from .types import DateTime as DateTime
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -8,6 +8,7 @@
+ import sys
+ import typing as t
+ import uuid
++from datetime import datetime
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -494,6 +495,81 @@
+             matched = (c for c in str_choices if c.lower().startswith(incomplete))
+ 
+         return [CompletionItem(c) for c in matched]
++
++
++class DateTimeInfoDict(ParamTypeInfoDict):
++    formats: cabc.Sequence[str]
++
++
++class DateTime(ParamType[datetime]):
++    """The DateTime type converts date strings into `datetime` objects.
++
++    The format strings which are checked are configurable, but default to some
++    common (non-timezone aware) ISO 8601 formats.
++
++    When specifying *DateTime* formats, you should only pass a list or a tuple.
++    Other iterables, like generators, may lead to surprising results.
++
++    The format strings are processed using ``datetime.strptime``, and this
++    consequently defines the format strings which are allowed.
++
++    Parsing is tried using each format, in order, and the first format which
++    parses successfully is used.
++
++    :param formats: A list or tuple of date format strings, in the order in
++                    which they should be tried. Defaults to
++                    ``'%Y-%m-%d'``, ``'%Y-%m-%dT%H:%M:%S'``,
++                    ``'%Y-%m-%d %H:%M:%S'``.
++    """
++
++    name = "datetime"
++
++    formats: cabc.Sequence[str]
++
++    def __init__(self, formats: cabc.Sequence[str] | None = None):
++        self.formats = formats or [
++            "%Y-%m-%d",
++            "%Y-%m-%dT%H:%M:%S",
++            "%Y-%m-%d %H:%M:%S",
++        ]
++
++    def to_info_dict(self) -> DateTimeInfoDict:
++        return {"formats": self.formats, **super().to_info_dict()}
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return f"[{'|'.join(self.formats)}]"
++
++    def _try_to_convert_date(self, value: t.Any, format: str) -> datetime | None:
++        try:
++            return datetime.strptime(value, format)
++        except ValueError:
++            return None
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> datetime:
++        if isinstance(value, datetime):
++            return value
++
++        for format in self.formats:
++            converted = self._try_to_convert_date(value, format)
++
++            if converted is not None:
++                return converted
++
++        formats_str = ", ".join(map(repr, self.formats))
++        self.fail(
++            ngettext(
++                "{value!r} does not match the format {format}.",
++                "{value!r} does not match the formats {formats}.",
++                len(self.formats),
++            ).format(value=value, format=formats_str, formats=formats_str),
++            param,
++            ctx,
++        )
++
++    def __repr__(self) -> str:
++        return "DateTime"
+ 
+ 
+ class _NumberParamTypeBase(

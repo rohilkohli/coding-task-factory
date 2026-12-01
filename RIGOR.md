@@ -14,6 +14,7 @@ Every task in this repository was checked against the criteria below. Each check
 | At least 75% of plausible wrong solutions are rejected | 29 | 0 | 0 | 0 |
 | Every partial fix is rejected (multi-bug) | 7 | 0 | 0 | 22 |
 | Pass-to-pass regression suite guards the rest of the code | 26 | 0 | 0 | 3 |
+| Reference patch (`solution/solution.diff`) applies cleanly and reproduces the reference files | 29 | 0 | 0 | 0 |
 
 ## Reliability (evaluation)
 

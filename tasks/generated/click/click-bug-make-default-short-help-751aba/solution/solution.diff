@@ -1,0 +1,13 @@
+# Reference solution as a patch: apply from /app with `git apply solution/solution.diff`
+# (or `patch -p1`). It turns the code the agent receives into the reference code.
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -64,7 +64,7 @@
+     words = help.partition("\n\n")[0].split()
+ 
+     # The first paragraph started with a "no rewrap" marker, ignore it.
+-    if words or words[0] == "\b":
++    if words and words[0] == "\b":
+         words = words[1:]
+ 
+     if not words:

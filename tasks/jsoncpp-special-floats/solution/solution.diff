@@ -1,0 +1,180 @@
+# Reference solution as a patch: apply from /app with `git apply solution/solution.diff`
+# (or `patch -p1`). It turns the code the agent receives into the reference code.
+--- a/include/json/reader.h
++++ b/include/json/reader.h
+@@ -349,6 +349,9 @@
+    * - `"rejectDupKeys": false or true`
+    *   - If true, `parse()` returns false when a key is duplicated within an
+    *     object.
++   * - `"allowSpecialFloats": false or true`
++   *   - If true, special float values (NaNs and infinities) are allowed and
++   *     their values are lossfree restorable.
+    * - `"skipBom": false or true`
+    *   - If true, if the input starts with the Unicode byte order mark (BOM),
+    *     it is skipped.
+--- a/src/lib_json/json_reader.cpp
++++ b/src/lib_json/json_reader.cpp
+@@ -860,6 +860,7 @@
+   bool allowSingleQuotes_;
+   bool failIfExtra_;
+   bool rejectDupKeys_;
++  bool allowSpecialFloats_;
+   bool skipBom_;
+   size_t stackLimit_;
+ }; // OurFeatures
+@@ -897,6 +898,9 @@
+     tokenTrue,
+     tokenFalse,
+     tokenNull,
++    tokenNaN,
++    tokenPosInf,
++    tokenNegInf,
+     tokenArraySeparator,
+     tokenMemberSeparator,
+     tokenComment,
+@@ -930,7 +934,7 @@
+   bool readCppStyleComment();
+   bool readString();
+   bool readStringSingleQuote();
+-  void readNumber();
++  bool readNumber(bool checkInf);
+   bool readValue();
+   bool readObject(Token& token);
+   bool readArray(Token& token);
+@@ -1099,6 +1103,24 @@
+     currentValue().setOffsetStart(token.start_ - begin_);
+     currentValue().setOffsetLimit(token.end_ - begin_);
+   } break;
++  case tokenNaN: {
++    Value v(std::numeric_limits<double>::quiet_NaN());
++    currentValue().swapPayload(v);
++    currentValue().setOffsetStart(token.start_ - begin_);
++    currentValue().setOffsetLimit(token.end_ - begin_);
++  } break;
++  case tokenPosInf: {
++    Value v(std::numeric_limits<double>::infinity());
++    currentValue().swapPayload(v);
++    currentValue().setOffsetStart(token.start_ - begin_);
++    currentValue().setOffsetLimit(token.end_ - begin_);
++  } break;
++  case tokenNegInf: {
++    Value v(-std::numeric_limits<double>::infinity());
++    currentValue().swapPayload(v);
++    currentValue().setOffsetStart(token.start_ - begin_);
++    currentValue().setOffsetLimit(token.end_ - begin_);
++  } break;
+   case tokenArraySeparator:
+   case tokenObjectEnd:
+   case tokenArrayEnd:
+@@ -1182,9 +1204,24 @@
+   case '7':
+   case '8':
+   case '9':
++    token.type_ = tokenNumber;
++    readNumber(false);
++    break;
+   case '-':
+-    token.type_ = tokenNumber;
+-    readNumber();
++    if (readNumber(true)) {
++      token.type_ = tokenNumber;
++    } else {
++      token.type_ = tokenNegInf;
++      ok = features_.allowSpecialFloats_ && match("nfinity", 7);
++    }
++    break;
++  case '+':
++    if (readNumber(true)) {
++      token.type_ = tokenNumber;
++    } else {
++      token.type_ = tokenPosInf;
++      ok = features_.allowSpecialFloats_ && match("nfinity", 7);
++    }
+     break;
+   case 't':
+     token.type_ = tokenTrue;
+@@ -1197,6 +1234,22 @@
+   case 'n':
+     token.type_ = tokenNull;
+     ok = match("ull", 3);
++    break;
++  case 'N':
++    if (features_.allowSpecialFloats_) {
++      token.type_ = tokenNaN;
++      ok = match("aN", 2);
++    } else {
++      ok = false;
++    }
++    break;
++  case 'I':
++    if (features_.allowSpecialFloats_) {
++      token.type_ = tokenPosInf;
++      ok = match("nfinity", 7);
++    } else {
++      ok = false;
++    }
+     break;
+   case ',':
+     token.type_ = tokenArraySeparator;
+@@ -1366,8 +1419,12 @@
+   return true;
+ }
+ 
+-void OurReader::readNumber() {
++bool OurReader::readNumber(bool checkInf) {
+   Location p = current_;
++  if (checkInf && p != end_ && *p == 'I') {
++    current_ = ++p;
++    return false;
++  }
+   char c = '0'; // stopgap for already consumed character
+   // integral part
+   while (c >= '0' && c <= '9')
+@@ -1386,6 +1443,7 @@
+     while (c >= '0' && c <= '9')
+       c = (current_ = p) < end_ ? *p++ : '\0';
+   }
++  return true;
+ }
+ bool OurReader::readString() {
+   Char c = 0;
+@@ -1891,6 +1949,7 @@
+   features.stackLimit_ = static_cast<size_t>(settings_["stackLimit"].asUInt());
+   features.failIfExtra_ = settings_["failIfExtra"].asBool();
+   features.rejectDupKeys_ = settings_["rejectDupKeys"].asBool();
++  features.allowSpecialFloats_ = settings_["allowSpecialFloats"].asBool();
+   features.skipBom_ = settings_["skipBom"].asBool();
+   return new OurCharReader(collectComments, features);
+ }
+@@ -1907,6 +1966,7 @@
+       "stackLimit",
+       "failIfExtra",
+       "rejectDupKeys",
++      "allowSpecialFloats",
+       "skipBom",
+   };
+   for (auto si = settings_.begin(); si != settings_.end(); ++si) {
+@@ -1936,6 +1996,7 @@
+   (*settings)["stackLimit"] = 256;
+   (*settings)["failIfExtra"] = true;
+   (*settings)["rejectDupKeys"] = true;
++  (*settings)["allowSpecialFloats"] = false;
+   (*settings)["skipBom"] = true;
+   //! [CharReaderBuilderStrictMode]
+ }
+@@ -1952,6 +2013,7 @@
+   (*settings)["stackLimit"] = 256;
+   (*settings)["failIfExtra"] = false;
+   (*settings)["rejectDupKeys"] = false;
++  (*settings)["allowSpecialFloats"] = false;
+   (*settings)["skipBom"] = true;
+   //! [CharReaderBuilderDefaults]
+ }
+@@ -1967,6 +2029,7 @@
+   (*settings)["stackLimit"] = 256;
+   (*settings)["failIfExtra"] = true;
+   (*settings)["rejectDupKeys"] = false;
++  (*settings)["allowSpecialFloats"] = false;
+   (*settings)["skipBom"] = false;
+   //! [CharReaderBuilderECMA404Mode]
+ }

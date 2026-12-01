@@ -11,7 +11,7 @@ Also reports a contamination disclosure ("unknown" is a valid answer) and how
 many tasks meet a stricter 95% wrong-solution kill floor in addition to the
 factory's 75% acceptance gate.
 
-Usage: python factory/certify.py   (writes RIGOR.md and validation/rigor.json)
+Usage: python factory/certify.py   (writes RIGOR.md, validation/rigor.json and validation/MATRIX.md)
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def collect() -> list[dict]:
             "partial_total": None, "partial_rejected": None,
             "hidden_tests": True, "separate_verifier": cfg["verifier"].get("environment_mode") == "separate",
             "provenance": bool(cfg["metadata"].get("source_commit")),
-            "repro": None, "path": task,
+            "repro": None, "path": task, "meta": cfg["metadata"],
         })
 
     # generated tasks
@@ -110,12 +110,22 @@ def collect() -> list[dict]:
                 "hidden_tests": m["generator"] == "test-writing",
                 "separate_verifier": cfg["verifier"].get("environment_mode") == "separate",
                 "provenance": bool(m.get("source_commit")),
-                "repro": (repro.get(repro_key) or {}).get("identical"), "path": task,
+                "repro": (repro.get(repro_key) or {}).get("identical"), "path": task, "meta": m,
             })
     return rows
 
 
-def evaluate(row: dict) -> dict:
+def patch_results() -> dict:
+    f = ROOT / "validation" / "solution-diffs.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def patch_ok(patches: dict, task: str) -> bool | None:
+    p = patches.get(task)
+    return None if p is None else all(p.get(k) for k in ("present", "matches_expected", "applies", "result_matches"))
+
+
+def evaluate(row: dict, patches: dict) -> dict:
     def ok(value):
         return "pass" if value is True else "fail" if value is False else "unknown"
     kill = (row["wrong_rejected"] / row["wrong_total"]) if row["wrong_total"] else None
@@ -128,6 +138,7 @@ def evaluate(row: dict) -> dict:
         "wrong_solutions_rejected_75": ok(None if kill is None else kill >= 0.75),
         "partial_fixes_rejected": "n/a" if row["partial_total"] is None else ok(row["partial_rejected"] == row["partial_total"]),
         "regression_guard": "n/a" if row["kind"] == "test-writing" else ok(None if row["p2p"] is None else row["p2p"] > 0),
+        "reference_patch_applies": ok(patch_ok(patches, row["task"])),
         # reliability: evaluation
         "flaky_tests_excluded": ok(None if row["flaky_excluded"] is None else True),
         "separate_tamper_proof_verifier": ok(row["separate_verifier"]),
@@ -144,7 +155,8 @@ def evaluate(row: dict) -> dict:
 
 PILLARS = {
     "Rigor (construction)": ["reference_passes", "untouched_fails", "change_is_asserted",
-                             "wrong_solutions_rejected_75", "partial_fixes_rejected", "regression_guard"],
+                             "wrong_solutions_rejected_75", "partial_fixes_rejected", "regression_guard",
+                             "reference_patch_applies"],
     "Reliability (evaluation)": ["flaky_tests_excluded", "separate_tamper_proof_verifier", "harbor_lint_clean"],
     "Reproducibility (release)": ["images_pinned_by_digest", "offline_build", "provenance_recorded",
                                   "deterministic_regeneration"],
@@ -156,6 +168,7 @@ LABELS = {
     "wrong_solutions_rejected_75": "At least 75% of plausible wrong solutions are rejected",
     "partial_fixes_rejected": "Every partial fix is rejected (multi-bug)",
     "regression_guard": "Pass-to-pass regression suite guards the rest of the code",
+    "reference_patch_applies": "Reference patch (`solution/solution.diff`) applies cleanly and reproduces the reference files",
     "flaky_tests_excluded": "Reference run twice; flaky tests excluded from grading",
     "separate_tamper_proof_verifier": "Grading in a separate sandbox that only receives the agent's output",
     "harbor_lint_clean": "`harbor lint` reports no findings",
@@ -166,8 +179,109 @@ LABELS = {
 }
 
 
+KIND_LABELS = {"feature-removal": "new feature (hand-made)", "bug-injection": "bug fix",
+               "function-removal": "implement function", "multi-bug": "multi-bug fix", "test-writing": "write a test"}
+
+
+def mark(value: bool | None, text: str = "") -> str:
+    return (("✅" if value is True else "❌" if value is False else "❔") + (f" {text}" if text else ""))
+
+
+def write_matrix(raw: list[dict], patches: dict) -> None:
+    """validation/MATRIX.md: the before/after validation matrix for every task, in plain words."""
+    def rewards(vals, want):
+        return None if not vals else all(v == want for v in vals)
+
+    def runs(vals):
+        return "" if not vals or len(vals) == 1 else f" (×{len(vals)})"
+
+    fix = [r for r in raw if r["kind"] != "test-writing"]
+    tw = [r for r in raw if r["kind"] == "test-writing"]
+    full = sum(bool(r["f2p"]) and rewards(r["oracle"], 1) is True and rewards(r["nop"], 0) is True
+               and patch_ok(patches, r["task"]) is True for r in raw)
+    lines = [
+        "# Validation matrix", "",
+        "Every task is checked in three states, as the challenge asks: the **original code** passes the "
+        "task's target tests, the **code as given to the solver** fails them, and the **reference solution** "
+        "passes them again without breaking anything else. On top of that, each task must reject plausible "
+        "wrong solutions. This file is written by `factory/certify.py` from evidence on disk (see `RIGOR.md`).",
+        "",
+        f"**{full}/{len(raw)} tasks pass all three states in Harbor, and their reference patch applies cleanly.**",
+        "",
+        "## Fix-the-code tasks (bug fixes, missing functions, features)", "",
+        "| Task | Kind | ① Original code: target tests | ② Code as given: target tests | "
+        "③ Reference solution in Harbor | Do-nothing agent in Harbor | Rest of the test suite | "
+        "Wrong solutions rejected | Partial fixes rejected | Reference patch applies |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in fix:
+        n = r["f2p"]
+        kill = None if not r["wrong_total"] else r["wrong_rejected"] / r["wrong_total"]
+        partial = "—" if r["partial_total"] is None else mark(r["partial_rejected"] == r["partial_total"],
+                                                             f"{r['partial_rejected']}/{r['partial_total']}")
+        lines.append("| " + " | ".join([
+            f"`{r['task']}`", KIND_LABELS.get(r["kind"], r["kind"]),
+            mark(bool(n) if n is not None else None, f"{n}/{n} pass" if n else ""),
+            mark(bool(n) if n is not None else None, f"{n}/{n} fail" if n else ""),
+            mark(rewards(r["oracle"], 1), "reward 1" + runs(r["oracle"])),
+            mark(rewards(r["nop"], 0), "reward 0" + runs(r["nop"])),
+            mark(None if r["p2p"] is None else r["p2p"] > 0, f"{r['p2p']} tests still pass" if r["p2p"] else ""),
+            mark(None if kill is None else kill >= 0.75, f"{r['wrong_rejected']}/{r['wrong_total']}"),
+            partial, mark(patch_ok(patches, r["task"])),
+        ]) + " |")
+    lines += [
+        "",
+        "## Test-writing tasks", "",
+        "Here the solver writes a test instead of a fix. The three states apply to that test: it must pass "
+        "on the original code, fail on the defective code, and also fail on hidden wrong implementations.", "",
+        "| Task | Function with the defect | ① Reference test on original code | ② Reference test on defective code | "
+        "Hidden wrong implementations rejected | Cheating tests (score 0) | ③ Reference test in Harbor | "
+        "No test written, in Harbor | Reference patch applies |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in tw:
+        m = r["meta"]
+        oracle = rewards(r["oracle"], 1)
+        caught = round(m["oracle_rigor"] * m["wrong_implementations"])
+        lines.append("| " + " | ".join([
+            f"`{r['task']}`", f"`{m['function']}`",
+            mark(oracle, "passes"), mark(oracle, "fails"),
+            mark(m["oracle_rigor"] >= m["min_rigor"],
+                 f"{caught}/{m['wrong_implementations']} (needs {int(m['min_rigor'] * 100)}%)"),
+            mark(r["wrong_rejected"] == r["wrong_total"], f"{r['wrong_rejected']}/{r['wrong_total']}"),
+            mark(oracle, "reward 1"), mark(rewards(r["nop"], 0), "reward 0"),
+            mark(patch_ok(patches, r["task"])),
+        ]) + " |")
+    lines += [
+        "", "## How to read this", "",
+        "- **① and ②, target tests**: the tests the task is about (fail-to-pass). They are chosen automatically: "
+        "tests that pass on the original code in two separate runs (so flaky tests are excluded) and fail on "
+        "the code given to the solver. For generated tasks the original code is the pinned upstream commit, "
+        "which is also the reference solution.",
+        "- **③ Reference solution in Harbor**: Harbor's oracle agent applies `solution/` inside the real task "
+        "sandbox and the separate grader gives reward 1. Hand-made tasks were run three times.",
+        "- **Do-nothing agent**: Harbor's no-op agent changes nothing and must get reward 0, so the task cannot "
+        "be passed by accident.",
+        "- **Rest of the test suite** (pass-to-pass): tests that must keep passing, so a fix cannot break other "
+        "code.",
+        "- **Wrong solutions rejected**: plausible-but-wrong fixes (operator swaps, deleted statements, "
+        "hand-written mutants) graded by the task's own grader; at least 75% must get reward 0.",
+        "- **Partial fixes rejected**: for multi-bug tasks, every fix that leaves at least one bug in place "
+        "must get reward 0 (2 for two bugs, 6 for three).",
+        "- **Reference patch applies**: `solution/solution.diff` applies with `git apply` to the code the "
+        "solver receives and reproduces the reference files byte for byte (`factory/solution_diff.py`).",
+        "- **Cheating tests**: a test with no assertions, a test that always fails and a test that only reads "
+        "the source text; each must score 0.",
+        "",
+    ]
+    (ROOT / "validation" / "MATRIX.md").write_text("\n".join(lines))
+
+
 def main() -> int:
-    rows = [evaluate(r) for r in collect()]
+    raw = collect()
+    patches = patch_results()
+    rows = [evaluate(r, patches) for r in raw]
+    write_matrix(raw, patches)
     (ROOT / "validation" / "rigor.json").write_text(json.dumps(rows, indent=2) + "\n")
     n = len(rows)
     lines = ["# Rigor certificate", "",

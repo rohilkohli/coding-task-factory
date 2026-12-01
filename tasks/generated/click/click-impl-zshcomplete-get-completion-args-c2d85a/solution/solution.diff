@@ -1,0 +1,22 @@
+# Reference solution as a patch: apply from /app with `git apply solution/solution.diff`
+# (or `patch -p1`). It turns the code the agent receives into the reference code.
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -451,7 +451,16 @@
+     source_template: t.ClassVar[str] = _SOURCE_ZSH
+ 
+     def get_completion_args(self) -> tuple[list[str], str]:
+-        raise NotImplementedError("get_completion_args is not implemented")
++        cwords = split_arg_string(os.environ["COMP_WORDS"])
++        cword = int(os.environ["COMP_CWORD"])
++        args = cwords[1:cword]
++
++        try:
++            incomplete = cwords[cword]
++        except IndexError:
++            incomplete = ""
++
++        return args, incomplete
+ 
+     def format_completion(self, item: CompletionItem[str]) -> str:
+         help_ = item.help or "_"

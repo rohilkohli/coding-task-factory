@@ -96,6 +96,17 @@ reproducibility (release) from evidence on disk. It also includes a
 contamination disclosure. All 29 tasks (3 hand-made, 26 generated) currently
 pass every applicable check.
 
+**Validation matrix.** `validation/MATRIX.md` shows, for every task, the three
+states the challenge asks for: the original code passes the target tests, the
+code given to the solver fails them, and the reference solution passes them
+again in Harbor (with the do-nothing agent scoring 0, the rest of the test
+suite still passing and wrong solutions rejected). All 29 tasks pass.
+
+**Reference solution as a patch.** Every task's `solution/solution.diff` is the
+reference solution as one patch against the code the solver receives.
+`factory/solution_diff.py` applies each patch with `git apply` and checks that
+the result is byte-identical to the reference files (29/29).
+
 **Difficulty score.** This is a static, pre-run estimate. Published studies
 find that task difficulty is predicted mainly by patch fragmentation and patch
 size (see `docs/improvements-research.md`). Points are given for:
@@ -165,11 +176,23 @@ tasks/<task>/                Harbor task
   task.toml                  Harbor config, provenance, artifacts the verifier receives
   environment/               agent sandbox: offline build, pinned image digest, no git history
   solution/                  reference implementation (Harbor's oracle agent runs solve.sh)
+    solution.diff            the same reference solution as one patch (git apply / patch -p1)
   tests/                     separate grading sandbox: pristine tests, hidden tests,
                              f2p.txt / p2p.txt, grader
-  feature_removal.diff       exactly what was removed from upstream (audit trail)
+  feature_removal.diff       exactly what was removed from upstream (audit trail;
+                             task_edit.diff for generated tasks)
+tasks/generated/<repo>/      generated tasks, generation reports, Harbor results
 validation/<task>/           calibration.json, mutants.json, adversarial_report.json
+validation/MATRIX.md         original / given / reference validation matrix for every task
+RIGOR.md                     rigor certificate for every task
 factory/
+  generate.py                the task factory: find, mutate, validate, package
+  repos.py                   per-repository settings (add a repository here)
+  certify.py                 writes RIGOR.md and validation/MATRIX.md from evidence on disk
+  solution_diff.py           writes and verifies solution/solution.diff for every task
+  harbor_check.py            Harbor oracle and no-op runs over a generated set
+  repro_check.py             regenerates twice and compares every file
+  report.py                  funnel and diversity report (tasks/generated/REPORT.md)
   calibrate.py               records F2P/P2P lists (reference ×2 for flakiness, untouched ×1)
                              and self-checks reference=1 / untouched=0
   adversarial.py             grades every mutant with the task's own verifier (must be 0)
@@ -201,6 +224,8 @@ harbor run -p tasks/<task> -a nop -e docker -o jobs
 python3 factory/calibrate.py tasks/<task>
 python3 factory/adversarial.py tasks/<task>
 python3 factory/summary.py > validation/SUMMARY.md
+python3 factory/solution_diff.py      # verify every reference patch
+python3 factory/certify.py            # RIGOR.md and validation/MATRIX.md
 ```
 
 Every build is offline and reproducible. Each task vendors its repository
