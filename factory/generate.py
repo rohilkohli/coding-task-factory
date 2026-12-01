@@ -67,7 +67,7 @@ sys.path.insert(0, str(FACTORY))
 
 from codeops import (Function, Site, cpp_header_doc, drop_functions, find_functions, mutations_for,  # noqa: E402
                      removal_stub, test_function, test_module_path)
-from common import SOLUTION_DIFF_HEADER, _open_archive, file_diff  # noqa: E402
+from common import SOLUTION_DIFF_HEADER, _open_archive, file_diff, harden_verifier  # noqa: E402
 from issue import Reporter, build as build_issue  # noqa: E402
 import testwriting  # noqa: E402
 from repos import REPOS, RepoConfig  # noqa: E402
@@ -590,6 +590,7 @@ def package(cfg: RepoConfig, cand: Candidate, f2p: list[str], p2p: list[str], ad
     (task / "tests" / "p2p.txt").write_text("\n".join(p2p) + "\n")
     if adv.get("defects"):
         add_partial_credit(cfg, task, adv["defects"])
+    harden_verifier(task, cfg.language)  # after partial credit: the integrity verdict must run last
 
     # reference solution: the pristine upstream files
     copies = []

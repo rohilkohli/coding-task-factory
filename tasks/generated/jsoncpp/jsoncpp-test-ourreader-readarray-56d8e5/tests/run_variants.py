@@ -27,15 +27,38 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
+import signal
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 APP = Path("/app")
 REF = Path("/opt/ref")
 LIBRARY = ("json_reader", "json_value", "json_writer")
 CXX = ["g++", "-std=c++17", "-O1", f"-I{APP / 'include'}", f"-I{APP / 'src' / 'test_lib_json'}"]
+
+
+def _pids() -> set[int]:
+    return {int(d) for d in os.listdir("/proc") if d.isdigit()}
+
+
+def _kill_new(before: set[int]) -> None:
+    """Kill processes started during a run (e.g. a background process left by the
+    test that tries to overwrite the result files later)."""
+    me = os.getpid()
+    for _ in range(20):
+        new = _pids() - before - {me}
+        if not new:
+            return
+        for pid in new:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+        time.sleep(0.05)
 
 
 def run_one(test_obj: Path | None, variant: Path, timeout: int = 60) -> str:
@@ -61,10 +84,13 @@ def run_one(test_obj: Path | None, variant: Path, timeout: int = 60) -> str:
         if subprocess.run(["g++", str(test_obj), str(REF / "jsontest.o"), *map(str, objects), "-o", str(binary)],
                           capture_output=True).returncode != 0:
             return "build-failure"
+        before = _pids()
         try:
             proc = subprocess.run([str(binary)], cwd=work, capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return "timeout"
+        finally:
+            _kill_new(before)
     return "passed" if proc.returncode == 0 else "failed"
 
 

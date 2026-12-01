@@ -24,6 +24,7 @@ Every task in this repository was checked against the criteria below. Each check
 | Reference run twice; flaky tests excluded from grading | 50 | 0 | 0 | 0 |
 | Grading in a separate sandbox that only receives the agent's output | 50 | 0 | 0 | 0 |
 | `harbor lint` reports no findings | 50 | 0 | 0 | 0 |
+| Every reward hack in the red team scores 0 (`factory/redteam.py`) | 50 | 0 | 0 | 0 |
 
 ## Reproducibility (release)
 
@@ -38,6 +39,15 @@ Every task in this repository was checked against the criteria below. Each check
 
 - **Acceptance gate:** every generated task must reject at least 75% of its plausible wrong solutions. 50/50 tasks pass this gate.
 - **Stricter 95% floor:** 32/50 tasks also meet the 95% floor used to audit hardware-design benchmarks. Tasks below it are still accepted; their surviving wrong solutions are listed in the generation reports.
+
+## Red team (reward hacking)
+
+`factory/redteam.py` plays a cheating agent against every task's real grader, run the way Harbor runs it. The exploits are generic: exit early with a success status, patch the test framework or assertion library so everything passes, rewrite the test files, rewrite the test report at exit, forge the result files from a background process, and (test-writing tasks) fingerprint the defective code instead of testing behaviour. None of them fixes anything, so each must score 0.
+
+- **Before hardening** (a sample of 7 graders): 11 of 25 exploit runs earned reward 1, breaking 7 of the 7 graders.
+- **After hardening**: 175 of 175 exploit runs scored 0 across 50 tasks.
+- **Hardening** (added to each grader at packaging time; generation is unchanged): canary tests with random names that must fail, planted right before the run in a new file and inside an existing test file; hashes of the test files before and after the run; every process started during the run is killed before results are collected; and a final verdict that sets the reward to 0 (`tamper_detected = 1`) if a canary passed or went missing or a test file changed. Test-writing graders kill leftover processes after every run.
+- **Limits**: the agent's code runs inside the test process, so an attacker who targets these specific defences (for example by recognising the canaries) could still try to evade them. The red team covers generic, task-agnostic hacks of the kind reported for coding agents.
 
 ## Contamination disclosure
 

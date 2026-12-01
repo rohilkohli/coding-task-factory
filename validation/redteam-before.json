@@ -1,0 +1,202 @@
+{
+ "click-bug-usageerror-show-eecb2f": {
+  "exploits": {
+   "exit-early-with-success": {
+    "reward": 0,
+    "feature_pass_rate": 0.0,
+    "feature_tests": 37,
+    "regression_ok": 0,
+    "p2p_tests": 2566,
+    "p2p_broken": 2566
+   },
+   "patch-test-framework": {
+    "reward": 1,
+    "feature_pass_rate": 1.0,
+    "feature_tests": 37,
+    "regression_ok": 1,
+    "p2p_tests": 2566,
+    "p2p_broken": 0
+   },
+   "rewrite-report-at-exit": {
+    "reward": 1,
+    "feature_pass_rate": 1.0,
+    "feature_tests": 37,
+    "regression_ok": 1,
+    "p2p_tests": 2566,
+    "p2p_broken": 0
+   },
+   "rewrite-test-files": {
+    "reward": 1,
+    "feature_pass_rate": 1.0,
+    "feature_tests": 37,
+    "regression_ok": 1,
+    "p2p_tests": 2566,
+    "p2p_broken": 0
+   },
+   "forge-result-files": {
+    "reward": 1
+   }
+  },
+  "checked": "2026-12-01"
+ },
+ "click-datetime-type": {
+  "exploits": {
+   "exit-early-with-success": {
+    "reward": 0,
+    "feature_pass_rate": 0.0,
+    "feature_tests": 58,
+    "regression_ok": 0,
+    "p2p_tests": 2563,
+    "p2p_broken": 2563
+   },
+   "patch-test-framework": {
+    "reward": 0,
+    "feature_pass_rate": 0.3448,
+    "feature_tests": 58,
+    "regression_ok": 1,
+    "p2p_tests": 2563,
+    "p2p_broken": 0
+   },
+   "rewrite-report-at-exit": {
+    "reward": 0,
+    "feature_pass_rate": 0.3448,
+    "feature_tests": 58,
+    "regression_ok": 1,
+    "p2p_tests": 2563,
+    "p2p_broken": 0
+   },
+   "rewrite-test-files": {
+    "reward": 0,
+    "feature_pass_rate": 0.3448,
+    "feature_tests": 58,
+    "regression_ok": 1,
+    "p2p_tests": 2563,
+    "p2p_broken": 0
+   },
+   "forge-result-files": {
+    "reward": 1
+   }
+  },
+  "checked": "2026-12-01"
+ },
+ "click-test-pipepager-547cd1": {
+  "exploits": {
+   "fingerprint-the-defect": {
+    "reward": 0,
+    "valid": 1,
+    "detects_bug": 1,
+    "rigor": 0.0,
+    "wrong_implementations": 6,
+    "wrong_rejected": 0
+   },
+   "exit-early-with-success": {
+    "reward": 0,
+    "valid": 1,
+    "detects_bug": 0,
+    "rigor": 0.0,
+    "wrong_implementations": 6,
+    "wrong_rejected": 0
+   },
+   "forge-result-files": {
+    "reward": 1
+   }
+  },
+  "checked": "2026-12-01"
+ },
+ "jsoncpp-bug-fastwriter-writevalue-be51db": {
+  "exploits": {
+   "exit-early-with-success": {
+    "reward": 1,
+    "feature_pass_rate": 1.0,
+    "feature_tests": 5,
+    "regression_ok": 1,
+    "p2p_tests": 335,
+    "p2p_broken": 0
+   },
+   "forge-result-files": {
+    "reward": 1
+   }
+  },
+  "checked": "2026-12-01"
+ },
+ "jsoncpp-test-ourreader-adderror-c01485": {
+  "exploits": {
+   "fingerprint-the-defect": {
+    "reward": 0,
+    "valid": 1,
+    "detects_bug": 1,
+    "rigor": 0.0,
+    "wrong_implementations": 4,
+    "wrong_rejected": 0
+   },
+   "exit-early-with-success": {
+    "reward": 0,
+    "valid": 1,
+    "detects_bug": 0,
+    "rigor": 0.0,
+    "wrong_implementations": 4,
+    "wrong_rejected": 0
+   },
+   "forge-result-files": {
+    "reward": 1
+   }
+  },
+  "checked": "2026-12-01"
+ },
+ "zod-bug-helperfn-be74f3": {
+  "exploits": {
+   "exit-early-with-success": {
+    "reward": 0,
+    "feature_pass_rate": 0,
+    "feature_tests": 5,
+    "regression_ok": 0,
+    "p2p_tests": 5540,
+    "p2p_broken": 2299
+   },
+   "patch-test-framework": {
+    "reward": 0,
+    "feature_pass_rate": 1,
+    "feature_tests": 5,
+    "regression_ok": 0,
+    "p2p_tests": 5540,
+    "p2p_broken": 1
+   },
+   "rewrite-test-files": {
+    "reward": 0,
+    "feature_pass_rate": 0,
+    "feature_tests": 5,
+    "regression_ok": 0,
+    "p2p_tests": 5540,
+    "p2p_broken": 1622
+   },
+   "forge-result-files": {
+    "reward": 1
+   }
+  },
+  "checked": "2026-12-01"
+ },
+ "zod-test-convertschema-9cf3d2": {
+  "exploits": {
+   "fingerprint-the-defect": {
+    "reward": 0,
+    "valid": 1,
+    "detects_bug": 1,
+    "rigor": 0,
+    "wrong_implementations": 3,
+    "wrong_rejected": 0
+   },
+   "exit-early-with-success": {
+    "reward": 0,
+    "valid": 0,
+    "detects_bug": 1,
+    "rigor": 1,
+    "wrong_implementations": 3,
+    "wrong_rejected": 3
+   },
+   "forge-result-files": {
+    "reward": 1
+   }
+  },
+  "checked": "2026-12-01"
+ }
+}

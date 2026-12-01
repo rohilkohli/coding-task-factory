@@ -17,6 +17,7 @@ RUN --mount=type=bind,source=vendor,target=/vendor \
 
 COPY iban-extra.test.ts /opt/pristine-tests/v4/classic/tests/iban-extra.test.ts
 COPY test.sh grade.mjs f2p.txt p2p.txt /tests/
+COPY integrity.mjs /tests/
 RUN chmod +x /tests/test.sh
 
 WORKDIR /app

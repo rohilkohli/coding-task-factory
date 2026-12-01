@@ -55,6 +55,43 @@ SOLUTION_DIFF_HEADER = ("# Reference solution as a patch: apply from /app with `
                         "# (or `patch -p1`). It turns the code the agent receives into the reference code.\n")
 
 
+# Grader hardening against reward hacking (see factory/redteam.py and
+# factory/templates/common/integrity.*): canary tests planted before the run,
+# test-file hashes and process cleanup around it, and a final verdict.
+INTEGRITY = {  # language -> (script, how to run it, --family argument)
+    "python": ("integrity.py", "python3 /tests/integrity.py", " --family click"),
+    "cpp": ("integrity.py", "python3 /tests/integrity.py", " --family jsoncpp"),
+    "typescript": ("integrity.mjs", "node /tests/integrity.mjs", ""),
+}
+HARDEN_ANCHORS = {  # language -> (line the canaries are planted before, test command the guard wraps)
+    "python": ("python -m pytest", "python -m pytest"),
+    "cpp": ("pids=()", 'python3 /tests/run_tests.py "$BUILD"'),
+    "typescript": ("cd /app\nnode node_modules/vitest/vitest.mjs run", "node node_modules/vitest/vitest.mjs run"),
+}
+
+
+def harden_verifier(task: Path, language: str) -> None:
+    """Add the integrity checks to a fix-the-code task's grader (tests/ only)."""
+    script, run, family = INTEGRITY[language]
+    tests = task / "tests"
+    test_sh = tests / "test.sh"
+    text = test_sh.read_text()
+    if "/tests/integrity." in text:
+        return
+    shutil.copy2(ROOT / "factory" / "templates" / "common" / script, tests / script)
+    lines = (tests / "Dockerfile").read_text().splitlines()
+    last_copy = max(i for i, line in enumerate(lines) if line.startswith("COPY ") and "/tests/" in line)
+    lines.insert(last_copy + 1, f"COPY {script} /tests/")
+    (tests / "Dockerfile").write_text("\n".join(lines) + "\n")
+    plant_at, command = HARDEN_ANCHORS[language]
+    if text.count("\n" + plant_at) != 1 or text.count("\n" + command) != 1:
+        raise ValueError(f"unexpected test.sh layout in {task}")
+    text = text.replace("\n" + plant_at, f"\n# Integrity: plant canary tests that must fail\n{run} plant{family}\n" + plant_at)
+    text = text.replace("\n" + command, f"\n{run} guard{family} -- " + command)
+    text = text.rstrip("\n") + f"\n\n# Integrity verdict: reward 0 if a canary passed or a test file changed\n{run} verdict{family}\n"
+    test_sh.write_text(text)
+
+
 def _open_archive(path: Path) -> tarfile.TarFile:
     if path.suffix == ".br":
         data = subprocess.run(

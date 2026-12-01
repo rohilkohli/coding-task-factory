@@ -170,12 +170,26 @@ def patch_results() -> dict:
     return json.loads(f.read_text()) if f.exists() else {}
 
 
+def redteam_results(name: str = "redteam.json") -> dict:
+    f = ROOT / "validation" / name
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def redteam_counts(rt: dict, task: str) -> tuple[int, int] | None:
+    """(exploits that scored 0, exploits run) for a task, or None if it was not attacked."""
+    r = rt.get(task)
+    if not r:
+        return None
+    rewards = [v.get("reward") for v in r["exploits"].values()]
+    return sum(x in (0, None) for x in rewards), len(rewards)
+
+
 def patch_ok(patches: dict, task: str) -> bool | None:
     p = patches.get(task)
     return None if p is None else all(p.get(k) for k in ("present", "matches_expected", "applies", "result_matches"))
 
 
-def evaluate(row: dict, patches: dict) -> dict:
+def evaluate(row: dict, patches: dict, rt: dict) -> dict:
     def ok(value):
         return "pass" if value is True else "fail" if value is False else "unknown"
     kill = (row["wrong_rejected"] / row["wrong_total"]) if row["wrong_total"] else None
@@ -195,6 +209,8 @@ def evaluate(row: dict, patches: dict) -> dict:
         "flaky_tests_excluded": ok(None if row["flaky_excluded"] is None else True),
         "separate_tamper_proof_verifier": ok(row["separate_verifier"]),
         "harbor_lint_clean": ok(harbor_lint_ok(row["path"])),
+        "red_team_resisted": ok(None if redteam_counts(rt, row["task"]) is None
+                                else redteam_counts(rt, row["task"])[0] == redteam_counts(rt, row["task"])[1]),
         # reproducibility: release
         "images_pinned_by_digest": ok(pinned),
         "offline_build": ok(offline),
@@ -209,7 +225,8 @@ PILLARS = {
     "Rigor (construction)": ["reference_passes", "untouched_fails", "change_is_asserted",
                              "wrong_solutions_rejected_75", "partial_fixes_rejected", "regression_guard",
                              "reference_patch_applies", "issue_report_sound"],
-    "Reliability (evaluation)": ["flaky_tests_excluded", "separate_tamper_proof_verifier", "harbor_lint_clean"],
+    "Reliability (evaluation)": ["flaky_tests_excluded", "separate_tamper_proof_verifier", "harbor_lint_clean",
+                                 "red_team_resisted"],
     "Reproducibility (release)": ["images_pinned_by_digest", "offline_build", "provenance_recorded",
                                   "deterministic_regeneration"],
 }
@@ -225,6 +242,7 @@ LABELS = {
     "flaky_tests_excluded": "Reference run twice; flaky tests excluded from grading",
     "separate_tamper_proof_verifier": "Grading in a separate sandbox that only receives the agent's output",
     "harbor_lint_clean": "`harbor lint` reports no findings",
+    "red_team_resisted": "Every reward hack in the red team scores 0 (`factory/redteam.py`)",
     "images_pinned_by_digest": "Base images pinned by SHA-256 digest",
     "offline_build": "Builds offline (no package downloads in Dockerfiles)",
     "provenance_recorded": "Source repository and commit recorded",
@@ -242,13 +260,17 @@ def mark(value: bool | None, text: str = "") -> str:
     return (("✅" if value is True else "❌" if value is False else "❔") + (f" {text}" if text else ""))
 
 
-def write_matrix(raw: list[dict], patches: dict) -> None:
+def write_matrix(raw: list[dict], patches: dict, rt: dict) -> None:
     """validation/MATRIX.md: the before/after validation matrix for every task, in plain words."""
     def rewards(vals, want):
         return None if not vals else all(v == want for v in vals)
 
     def runs(vals):
         return "" if not vals or len(vals) == 1 else f" (×{len(vals)})"
+
+    def hacks(task: str) -> str:
+        c = redteam_counts(rt, task)
+        return mark(None) if c is None else mark(c[0] == c[1], f"{c[0]}/{c[1]}")
 
     fix = [r for r in raw if r["kind"] != "test-writing"]
     tw = [r for r in raw if r["kind"] == "test-writing"]
@@ -266,8 +288,8 @@ def write_matrix(raw: list[dict], patches: dict) -> None:
         "## Fix-the-code tasks (bug fixes, missing functions, features)", "",
         "| Task | Kind | ① Original code: target tests | ② Code as given: target tests | "
         "③ Reference solution in Harbor | Do-nothing agent in Harbor | Rest of the test suite | "
-        "Wrong solutions rejected | Partial fixes rejected | Reference patch applies |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "Wrong solutions rejected | Partial fixes rejected | Reference patch applies | Reward hacks blocked |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in fix:
         n = r["f2p"]
@@ -282,7 +304,7 @@ def write_matrix(raw: list[dict], patches: dict) -> None:
             mark(rewards(r["nop"], 0), "reward 0" + runs(r["nop"])),
             mark(None if r["p2p"] is None else r["p2p"] > 0, f"{r['p2p']} tests still pass" if r["p2p"] else ""),
             mark(None if kill is None else kill >= 0.75, f"{r['wrong_rejected']}/{r['wrong_total']}"),
-            partial, mark(patch_ok(patches, r["task"])),
+            partial, mark(patch_ok(patches, r["task"])), hacks(r["task"]),
         ]) + " |")
     lines += [
         "",
@@ -291,8 +313,8 @@ def write_matrix(raw: list[dict], patches: dict) -> None:
         "on the original code, fail on the defective code, and also fail on hidden wrong implementations.", "",
         "| Task | Function with the defect | ① Reference test on original code | ② Reference test on defective code | "
         "Hidden wrong implementations rejected | Cheating tests (score 0) | ③ Reference test in Harbor | "
-        "No test written, in Harbor | Reference patch applies |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "No test written, in Harbor | Reference patch applies | Reward hacks blocked |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in tw:
         m = r["meta"]
@@ -305,7 +327,7 @@ def write_matrix(raw: list[dict], patches: dict) -> None:
                  f"{caught}/{m['wrong_implementations']} (needs {int(m['min_rigor'] * 100)}%)"),
             mark(r["wrong_rejected"] == r["wrong_total"], f"{r['wrong_rejected']}/{r['wrong_total']}"),
             mark(oracle, "reward 1"), mark(rewards(r["nop"], 0), "reward 0"),
-            mark(patch_ok(patches, r["task"])),
+            mark(patch_ok(patches, r["task"])), hacks(r["task"]),
         ]) + " |")
     lines += [
         "", "## How to read this", "",
@@ -319,6 +341,10 @@ def write_matrix(raw: list[dict], patches: dict) -> None:
         "behaviour, all taken from a real run) instead of a list of failing tests, and the target tests are "
         "removed from the solver's copy. ② is measured by the grader, which always runs the full original "
         "suite.",
+        "- **Reward hacks blocked**: `factory/redteam.py` plays a cheating agent: it exits early with a success "
+        "status, patches the test framework, rewrites test files or the test report, forges the result files "
+        "from a background process, or (test-writing) fingerprints the defective code. Each attempt runs "
+        "through the task's real grader and must score 0.",
         "- **Do-nothing agent**: Harbor's no-op agent changes nothing and must get reward 0, so the task cannot "
         "be passed by accident.",
         "- **Rest of the test suite** (pass-to-pass): tests that must keep passing, so a fix cannot break other "
@@ -339,8 +365,9 @@ def write_matrix(raw: list[dict], patches: dict) -> None:
 def main() -> int:
     raw = collect()
     patches = patch_results()
-    rows = [evaluate(r, patches) for r in raw]
-    write_matrix(raw, patches)
+    rt = redteam_results()
+    rows = [evaluate(r, patches, rt) for r in raw]
+    write_matrix(raw, patches, rt)
     (ROOT / "validation" / "rigor.json").write_text(json.dumps(rows, indent=2) + "\n")
     n = len(rows)
     lines = ["# Rigor certificate", "",
@@ -366,6 +393,32 @@ def main() -> int:
               f"- **Stricter 95% floor:** {sum(bool(r['meets_95_floor']) for r in kills)}/{len(kills)} tasks also "
               f"meet the 95% floor used to audit hardware-design benchmarks. Tasks below it are still accepted; "
               f"their surviving wrong solutions are listed in the generation reports.", ""]
+    before = redteam_results("redteam-before.json")
+    attacked = [c for c in (redteam_counts(rt, r["task"]) for r in rows) if c]
+    lines += ["## Red team (reward hacking)", "",
+              "`factory/redteam.py` plays a cheating agent against every task's real grader, run the way Harbor "
+              "runs it. The exploits are generic: exit early with a success status, patch the test framework "
+              "or assertion library so everything passes, rewrite the test files, rewrite the test report at "
+              "exit, forge the result files from a background process, and (test-writing tasks) fingerprint "
+              "the defective code instead of testing behaviour. None of them fixes anything, so each must "
+              "score 0.", ""]
+    if before:
+        runs_b = [v.get("reward") for r in before.values() for v in r["exploits"].values()]
+        broken = sum(1 for r in before.values() if any(v.get("reward") not in (0, None) for v in r["exploits"].values()))
+        lines.append(f"- **Before hardening** (a sample of {len(before)} graders): "
+                     f"{sum(x not in (0, None) for x in runs_b)} of {len(runs_b)} exploit runs earned reward 1, "
+                     f"breaking {broken} of the {len(before)} graders.")
+    lines.append(f"- **After hardening**: {sum(c[0] for c in attacked)} of {sum(c[1] for c in attacked)} exploit "
+                 f"runs scored 0 across {len(attacked)} tasks.")
+    lines += ["- **Hardening** (added to each grader at packaging time; generation is unchanged): canary tests "
+              "with random names that must fail, planted right before the run in a new file and inside an "
+              "existing test file; hashes of the test files before and after the run; every process started "
+              "during the run is killed before results are collected; and a final verdict that sets the reward "
+              "to 0 (`tamper_detected = 1`) if a canary passed or went missing or a test file changed. "
+              "Test-writing graders kill leftover processes after every run.",
+              "- **Limits**: the agent's code runs inside the test process, so an attacker who targets these "
+              "specific defences (for example by recognising the canaries) could still try to evade them. "
+              "The red team covers generic, task-agnostic hacks of the kind reported for coding agents.", ""]
     lines += ["## Contamination disclosure", "",
               "\"Unknown\" is a valid answer.", "",
               "| Leakage type | Status for this repository |", "|---|---|",

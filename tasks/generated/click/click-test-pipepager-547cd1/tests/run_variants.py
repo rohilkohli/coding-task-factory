@@ -28,11 +28,33 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 APP = Path("/app")
+
+
+def _pids() -> set[int]:
+    return {int(d) for d in os.listdir("/proc") if d.isdigit()}
+
+
+def _kill_new(before: set[int]) -> None:
+    """Kill processes started during a run (e.g. a background process left by the
+    test that tries to overwrite the result files later)."""
+    me = os.getpid()
+    for _ in range(20):
+        new = _pids() - before - {me}
+        if not new:
+            return
+        for pid in new:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+        time.sleep(0.05)
 
 
 def run_one(test_file: Path, variant: Path, timeout: int = 120) -> str:
@@ -46,6 +68,7 @@ def run_one(test_file: Path, variant: Path, timeout: int = 120) -> str:
                 shutil.copy2(f, target)
         shutil.copy2(test_file, work / "tests" / "test_regression.py")
         env = {**os.environ, "PYTHONPATH": str(work / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
+        before = _pids()
         try:
             proc = subprocess.run(
                 ["python", "-m", "pytest", "-p", "no:cacheprovider", "-q", "-x",
@@ -53,6 +76,8 @@ def run_one(test_file: Path, variant: Path, timeout: int = 120) -> str:
                 cwd=work, env=env, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return "timeout"
+        finally:
+            _kill_new(before)
     return {0: "passed", 5: "no-tests"}.get(proc.returncode, "failed")
 
 

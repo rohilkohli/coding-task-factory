@@ -10,6 +10,7 @@ RUN --mount=type=bind,source=vendor,target=/vendor \
 
 COPY test.sh run_tests.py grade.py f2p.txt p2p.txt /tests/
 COPY defects.json partial_credit.py /tests/
+COPY integrity.py /tests/
 RUN chmod +x /tests/test.sh
 
 WORKDIR /app

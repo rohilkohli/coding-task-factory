@@ -32,6 +32,20 @@ const minRigor = config.min_rigor;
 const testPath = path.join(APP, config.test_path);
 let counter = 0;
 
+// Kill processes started during a run (e.g. a background process left by the
+// test that tries to overwrite the result files later).
+const pids = () => new Set(fs.readdirSync("/proc").filter((d) => /^\d+$/.test(d)).map(Number));
+function killNew(before) {
+  for (let round = 0; round < 20; round++) {
+    const fresh = [...pids()].filter((p) => !before.has(p) && p !== process.pid);
+    if (!fresh.length) return;
+    for (const p of fresh) {
+      try { process.kill(p, "SIGKILL"); } catch {}
+    }
+    spawnSync("sleep", ["0.05"]);
+  }
+}
+
 function walk(dir) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -53,9 +67,11 @@ function runOne(testFile, variant, timeoutMs = 240000) {
     }
     fs.copyFileSync(testFile, testPath);
     const report = path.join(os.tmpdir(), `vitest-${process.pid}-${counter++}.json`);
+    const before = pids();
     const proc = spawnSync("node", ["node_modules/vitest/vitest.mjs", "run", "--project", "zod",
       "--typecheck.enabled=false", "--reporter=json", `--outputFile=${report}`, config.test_path],
       { cwd: APP, timeout: timeoutMs, encoding: "utf8" });
+    killNew(before);
     if (proc.error) return "timeout";
     if (!fs.existsSync(report)) return "failed";
     const r = JSON.parse(fs.readFileSync(report, "utf8"));

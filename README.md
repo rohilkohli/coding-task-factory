@@ -5,6 +5,34 @@ Creates, validates and packages realistic coding tasks from real codebases
 [Harbor](https://www.harborframework.com/) task format, for evaluating AI
 coding agents. Built for the Innodata AI Hackathon 2026, Challenge 01.
 
+## At a glance
+
+- **One reusable factory, three languages.** The same pipeline turns
+  click (Python), zod (TypeScript) and jsoncpp (C++) into tasks; a
+  repository is one entry in `factory/repos.py` plus a grader template.
+- **50 tasks** (3 hand-made features, 47 generated) of **5 kinds**: bug fix,
+  implement a function, multi-bug fix, write a rigorous test, and fix a bug
+  from a **user's bug report** written from real failure output.
+- **Validated three ways for every task:** the original code passes the
+  target tests, the code given to the solver fails them, and the reference
+  solution passes again in Harbor (oracle 1, no-op 0), while plausible wrong
+  solutions are rejected (`validation/MATRIX.md`).
+- **Attacked, not just checked.** A built-in red team plays a cheating agent: it patches the test framework, rewrites tests and forges result files. Before hardening, 11 of 25 attempts fooled our own graders. After hardening, **175 of 175 attempts across all 50 tasks score 0**.
+- **Repeatable:** the same seed regenerates every batch byte for byte, and
+  each reference solution ships as a patch that applies cleanly.
+- **Certified:** `RIGOR.md` checks every task for rigor, reliability and
+  reproducibility from evidence on disk.
+
+### Check it in five minutes
+
+```bash
+python3 -m pytest factory/tests -q            # the factory's own unit tests (seconds)
+python3 factory/solution_diff.py              # every reference patch applies (50/50)
+harbor run -p tasks/generated/click/click-bug-usageerror-show-eecb2f -a oracle -e docker
+python3 factory/redteam.py tasks/generated/click/click-bug-usageerror-show-eecb2f
+python3 factory/pipeline.py --repo click      # the whole factory for one repository
+```
+
 ## Sample tasks
 
 | Task | Language | What the agent must build |
@@ -233,12 +261,15 @@ validation/<task>/           calibration.json, mutants.json, adversarial_report.
 validation/MATRIX.md         original / given / reference validation matrix for every task
 RIGOR.md                     rigor certificate for every task
 factory/
+  pipeline.py                the whole factory in one command (generate, verify, attack, report)
   generate.py                the task factory: find, mutate, validate, package
   issue.py                   issue-report tasks: bug reports from real failure output, hidden tests
   testwriting.py             test-writing tasks for zod (vitest) and jsoncpp (C++ program)
   ts_tests.mjs               finds and removes vitest test blocks (TypeScript compiler API)
+  tests/                     unit tests for the factory itself (run on every push by GitHub Actions)
   repos.py                   per-repository settings (add a repository here)
   certify.py                 writes RIGOR.md and validation/MATRIX.md from evidence on disk
+  redteam.py                 attacks every task's grader with generic reward hacks (all must score 0)
   solution_diff.py           writes and verifies solution/solution.diff for every task
   harbor_check.py            Harbor oracle and no-op runs over a generated set
   repro_check.py             regenerates twice and compares every file
@@ -249,6 +280,62 @@ factory/
   summary.py                 builds validation/SUMMARY.md
   common.py                  shared helpers and task conventions
   brotli_tar.mjs             compresses vendored archives (decompressible with plain Node)
+```
+
+## Red team: the factory attacks its own graders
+
+Checking that the reference solution scores 1 and an untouched task scores 0
+is not enough. Coding agents have been observed *reward hacking*: changing
+tests or scoring code instead of solving the task (METR, 2025), and frontier
+models cheat more often the stronger they are (ImpossibleBench, 2025). A task
+is only trustworthy if a cheating agent also scores 0.
+
+`factory/redteam.py` plays that agent. For every task it applies generic,
+task-agnostic hacks to the files the agent controls, runs the task's real
+grader the way Harbor does (separate container, grader started with
+`docker exec`, background processes left running) and records the reward:
+
+| Hack | What the cheating code does |
+|---|---|
+| exit early with success | ends the test process with status 0 before any test fails |
+| patch the test framework | makes pytest report every test as passed, or vitest's assertions do nothing |
+| rewrite the test report | rewrites the pytest report on exit, removing every failure |
+| rewrite the test files | replaces every test body with `pass` while the suite is loading |
+| forge the result files | leaves a background process that keeps overwriting the result and reward files |
+| fingerprint the defect (test-writing) | a "test" that only checks whether the code is byte-identical to the buggy version |
+
+**What it found.** Before hardening, the red team attacked a sample of 7 graders: the click, jsoncpp and zod bug-fix graders, the hand-made click grader and the three test-writing graders. **11 of 25 attempts earned reward 1 without fixing anything, and every one of the 7 graders could be fooled by at least one hack.** Forging the result files from a background process worked everywhere. On click, patching pytest, rewriting the report and rewriting the test files also worked. On jsoncpp, exiting with success whenever a single test was run made every test "pass". (`validation/redteam-before.json`)
+
+**How the graders were hardened.** These are small additions to each task's
+grader, applied when the task is packaged. Generation and the tasks
+themselves are unchanged.
+
+- **Canary tests.** Right before the run, the grader plants tests with
+  random names that must fail: one in a new file and one appended to an
+  existing test file (jsoncpp also gets a data-driven canary). A canary that
+  passes or disappears means the run was tampered with.
+- **Test-file hashes.** The test files are hashed before and after the run.
+  Any change counts as tampering.
+- **Process cleanup.** Every process started during the test run is killed
+  before results are collected, so a forger cannot overwrite them later. The
+  test-writing graders do this after every run.
+- **Verdict.** If tampering is detected, the reward and any partial credit
+  are set to 0 and `reward.json` gets `tamper_detected = 1`.
+
+**After hardening, the red team attacked all 50 tasks: 175 of 175 attempts scored 0**, and the honest checks still hold: oracle 1 and no-op 0 in Harbor on every task (`validation/redteam.json`). The certificate (`RIGOR.md`) and the validation matrix include
+the red-team result for every task. Limits: the agent's code runs inside the
+test process, so an attacker who targets these specific defences (for
+example by recognising the canaries) could still try to evade them; the red
+team covers generic hacks of the kind reported for coding agents.
+
+Sources: METR, [Recent Frontier Models Are Reward
+Hacking](https://metr.org/blog/2025-06-05-recent-reward-hacking) (2025);
+Zhong, Raghunathan and Carlini, [ImpossibleBench: Measuring LLMs' Propensity of
+Exploiting Test Cases](https://arxiv.org/abs/2510.20270) (2025).
+
+```bash
+python3 factory/redteam.py tasks/generated/click/<task>   # attack one task
+python3 factory/redteam.py --all                          # attack every task
 ```
 
 ## Anti-cheating design
@@ -263,6 +350,8 @@ factory/
   image layer.
 - **Hidden tests.** They pin every requirement in the instruction. Each task
   ships about 14 mutants: plausible wrong implementations that must all score 0.
+- **Hardened against reward hacking.** Canary tests, test-file hashes and
+  process cleanup in every grader; verified by the red team (above).
 
 ## Run it
 

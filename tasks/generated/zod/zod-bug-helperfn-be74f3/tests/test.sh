@@ -13,9 +13,14 @@ if [ -d "$SRC" ]; then
   cp -r /opt/pristine-tests/. "$SRC/"
 fi
 
+# Integrity: plant canary tests that must fail
+node /tests/integrity.mjs plant
 cd /app
-node node_modules/vitest/vitest.mjs run --project zod \
+node /tests/integrity.mjs guard -- node node_modules/vitest/vitest.mjs run --project zod \
   --reporter=json --outputFile=/logs/verifier/vitest.json \
   > /logs/verifier/vitest.log 2>&1
 
 node /tests/grade.mjs
+
+# Integrity verdict: reward 0 if a canary passed or a test file changed
+node /tests/integrity.mjs verdict
