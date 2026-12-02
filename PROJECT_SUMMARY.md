@@ -292,6 +292,7 @@ The key files are `README.md` (overview), `tasks/generated/REPORT.md` (funnel
 and diversity), `validation/MATRIX.md` (per-task validation), `RIGOR.md`
 (certificate, red team and contamination disclosure) and
 `validation/redteam.json` / `validation/redteam-before.json` (red-team runs).
+The full working conversation is in `transcript/chat-transcript.md`.
 
 ---
 
