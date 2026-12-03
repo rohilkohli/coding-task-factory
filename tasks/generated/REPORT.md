@@ -19,21 +19,21 @@
 | jsoncpp | multi-bug (2 bugs) | 1 | 3 | 2 | no rejected groups; single-bug pool: 6 validated from 33 (8 undetected, 7 too-few-wrong-fixes, 6 weak-tests, 2 build-failure, 2 too-broad, 1 hangs) | 0.1 min (cached re-run) |
 | jsoncpp | multi-bug (3 bugs), issue report | 1 | 2 | 1 | 1 issue-no-reproduction; single-bug pool: 6 validated from 42 (11 too-few-wrong-fixes, 10 weak-tests, 7 undetected, 4 too-broad, 2 build-failure) | 0.1 min (cached re-run) |
 | jsoncpp | multi-bug (3 bugs) | 1 | 2 | 1 | no rejected groups; single-bug pool: 6 validated from 42 (11 too-few-wrong-fixes, 10 weak-tests, 7 undetected, 4 too-broad, 2 build-failure) | 0.0 min (cached re-run) |
-| jsoncpp | test-writing | 1 | 3 | 3 | no rejected groups; single-bug pool: 9 validated from 33 (8 too-few-wrong-fixes, 8 undetected, 3 too-broad, 3 weak-tests, 2 build-failure) | 0.0 min (cached re-run) |
+| jsoncpp | test-writing | 1 | 3 | 3 | no rejected groups; single-bug pool: 9 validated from 40 (12 too-few-wrong-fixes, 9 undetected, 4 weak-tests, 3 too-broad, 2 build-failure) | 9.4 min |
 | zod | bug-injection, issue report | 1 | 6 | 2 | 3 undetected, 1 issue-tests-not-removable | 0.4 min (cached re-run) |
 | zod | bug-injection | 1 | 6 | 2 | 3 undetected | 6.8 min |
 | zod | function-removal | 1 | 15 | 2 | 7 too-few-wrong-fixes, 5 weak-tests, 1 too-broad | 13.6 min |
 | zod | multi-bug (2 bugs), issue report | 1 | 2 | 1 | 1 issue-tests-not-removable; single-bug pool: 4 validated from 13 (5 undetected, 3 too-few-wrong-fixes) | 1.2 min |
 | zod | multi-bug (2 bugs) | 1 | 2 | 1 | no rejected groups; single-bug pool: 4 validated from 13 (5 undetected, 3 too-few-wrong-fixes) | 0.1 min (cached re-run) |
-| zod | test-writing | 1 | 7 | 3 | 2 tests-not-removable, 1 cheat-test-passes, 1 oracle-not-rigorous; single-bug pool: 9 validated from 33 (13 undetected, 7 too-few-wrong-fixes, 3 weak-tests, 1 hangs) | 19.6 min |
+| zod | test-writing | 1 | 7 | 3 | 2 tests-not-removable, 1 cheat-test-passes, 1 oracle-not-rigorous; single-bug pool: 9 validated from 35 (14 undetected, 7 too-few-wrong-fixes, 4 weak-tests, 1 hangs) | 76.7 min |
 
-**Total: 47 tasks accepted from 297 candidates.** Issue-report versions are built from the same candidates as the plain runs, so they add tasks but no new candidates. Rejection reasons:
-- 63 × undetected: no test notices the change
+**Total: 47 tasks accepted from 306 candidates.** Issue-report versions are built from the same candidates as the plain runs, so they add tasks but no new candidates. Rejection reasons:
+- 65 × undetected: no test notices the change
 - 11 × too-broad: change breaks too much of the suite
 - 8 × build-failure: code no longer builds/loads
 - 6 × hangs: run exceeded the time limit (hang or extreme slowdown)
-- 41 × weak-tests: tests accept too many wrong fixes
-- 53 × too-few-wrong-fixes: fewer than 3 wrong fixes could be built
+- 43 × weak-tests: tests accept too many wrong fixes
+- 57 × too-few-wrong-fixes: fewer than 3 wrong fixes could be built
 - 2 × tests-not-removable: test-writing: the failing tests could not be removed cleanly from the agent's copy
 - 1 × oracle-invalid: test-writing: reference test does not pass/fail as required
 - 4 × oracle-not-rigorous: test-writing: reference test rejects too few wrong implementations

@@ -18,18 +18,19 @@
     "min_wrong_fixes": 3
   },
   "single_bug_stage": {
-    "candidates_tried": 33,
+    "candidates_tried": 40,
     "validated_bugs": 9,
     "funnel": {
       "accepted": 9,
       "rejected:build-failure": 2,
       "rejected:too-broad": 3,
-      "rejected:too-few-wrong-fixes": 8,
-      "rejected:undetected": 8,
-      "rejected:weak-tests": 3
+      "rejected:too-few-wrong-fixes": 12,
+      "rejected:undetected": 9,
+      "rejected:weak-tests": 4,
+      "surplus": 1
     }
   },
-  "elapsed_sec": 0.9,
+  "elapsed_sec": 564.4,
   "candidates": [
     {
       "index": 1,

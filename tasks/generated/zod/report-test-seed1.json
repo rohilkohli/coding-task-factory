@@ -21,17 +21,17 @@
     "min_wrong_fixes": 3
   },
   "single_bug_stage": {
-    "candidates_tried": 33,
+    "candidates_tried": 35,
     "validated_bugs": 9,
     "funnel": {
       "accepted": 9,
       "rejected:hangs": 1,
       "rejected:too-few-wrong-fixes": 7,
-      "rejected:undetected": 13,
-      "rejected:weak-tests": 3
+      "rejected:undetected": 14,
+      "rejected:weak-tests": 4
     }
   },
-  "elapsed_sec": 1176.1,
+  "elapsed_sec": 4599.0,
   "candidates": [
     {
       "index": 1,
