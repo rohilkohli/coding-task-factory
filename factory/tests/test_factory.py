@@ -79,6 +79,20 @@ def test_edits_apply_back_to_front():
     assert out["a.py"] == "a <= b or c"
 
 
+@pytest.mark.parametrize("strategy, targets, minimum, reason", [
+    ("function-removal", 0, 3, "too-few-target-tests"),
+    ("function-removal", 2, 3, "too-few-target-tests"),
+    ("function-removal", 3, 3, None),
+    ("function-removal", 3, 4, "too-few-target-tests"),
+    ("function-removal", 1, 1, None),
+    ("bug-injection", 1, 3, None),
+    ("bug-injection", 0, 3, "undetected"),
+    ("multi-bug", 26, 3, "too-broad"),
+])
+def test_target_test_rejection(strategy, targets, minimum, reason):
+    assert generate.target_test_rejection(strategy, targets, 100, minimum, 0.25) == reason
+
+
 # ----------------------------------------------------------------------------
 # Archives and patches
 

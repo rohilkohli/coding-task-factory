@@ -20,7 +20,8 @@ Pipeline per candidate (every decision is recorded in the report):
                   that still pass. Reject if no test notices the change
                   ("undetected"), if too much of the suite breaks ("too-broad"),
                   if nothing could be built/loaded ("build-failure") or if the
-                  run exceeds a timeout ("hangs").
+                  run exceeds a timeout ("hangs"). Function removal also needs
+                  --min-target-tests stable fail-to-pass tests.
   2. adversarial  grade plausible wrong fixes with the task's F2P/P2P lists:
                   operator mutations and statement deletions in the affected
                   functions, applied on top of the reference (plus, for
@@ -225,6 +226,17 @@ def grader_logs(cfg: RepoConfig, image: str, upstream: Path, files: dict[str, st
 
 def passed(results: dict[str, str]) -> set[str]:
     return {t for t, s in results.items() if s == "passed"}
+
+
+def target_test_rejection(strategy: str, target_count: int, stable_count: int,
+                          min_target_tests: int, max_f2p_fraction: float) -> str | None:
+    if strategy == "function-removal" and target_count < min_target_tests:
+        return "too-few-target-tests"
+    if not target_count:
+        return "undetected"
+    if target_count > max_f2p_fraction * stable_count:
+        return "too-broad"
+    return None
 
 
 def grade(results: dict[str, str], f2p: list[str], p2p: list[str]) -> int:
@@ -914,6 +926,8 @@ def main() -> int:
     ap.add_argument("--max-attempts", type=int, default=0, help="candidates to try (default 8x count)")
     ap.add_argument("--adversarial", type=int, default=6, help="sampled wrong fixes per task")
     ap.add_argument("--min-wrong-fixes", type=int, default=3)
+    ap.add_argument("--min-target-tests", type=int, default=3,
+                    help="minimum stable fail-to-pass tests for function-removal candidates (default: 3)")
     ap.add_argument("--min-kill-rate", type=float, default=0.75)
     ap.add_argument("--max-f2p-fraction", type=float, default=0.25)
     ap.add_argument("--min-rigor", type=float, default=0.75,
@@ -926,6 +940,8 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = REPOS[args.repo]
+    if args.min_target_tests < 0:
+        ap.error("--min-target-tests must be nonnegative")
     if args.issue and args.strategy not in ("bug-injection", "multi-bug"):
         ap.error("--issue applies to bug-injection and multi-bug")
     started = time.time()
@@ -978,10 +994,10 @@ def main() -> int:
         now = passed(results)
         f2p, p2p = sorted(stable - now), sorted(stable & now)
         rec.update(f2p=len(f2p), p2p=len(p2p))
-        if not f2p:
-            return {**rec, "status": "rejected", "reason": "undetected"}
-        if len(f2p) > args.max_f2p_fraction * len(stable):
-            return {**rec, "status": "rejected", "reason": "too-broad"}
+        reason = target_test_rejection(cand.strategy, len(f2p), len(stable),
+                                       args.min_target_tests, args.max_f2p_fraction)
+        if reason:
+            return {**rec, "status": "rejected", "reason": reason}
         must, sampled = wrong_fixes(cfg, cand, texts, random.Random(f"{adv_seed}:{cand.id}"), args.adversarial)
         if len(must) + len(sampled) < args.min_wrong_fixes:
             return {**rec, "status": "rejected", "reason": "too-few-wrong-fixes"}
@@ -1193,6 +1209,8 @@ def main() -> int:
         "elapsed_sec": round(time.time() - started, 1),
         "candidates": records,
     }
+    if args.strategy == "function-removal":
+        report["thresholds"]["min_target_tests"] = args.min_target_tests
     if singles_stage:
         report["bugs_per_task"] = args.bugs
         report["single_bug_stage"] = singles_stage
