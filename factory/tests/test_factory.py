@@ -23,6 +23,7 @@ import pytest
 FACTORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(FACTORY))
 
+import certify  # noqa: E402
 import codeops  # noqa: E402
 import generate  # noqa: E402
 import issue  # noqa: E402
@@ -80,6 +81,37 @@ def test_edits_apply_back_to_front():
 
 # ----------------------------------------------------------------------------
 # Archives and patches
+
+
+def test_write_variants_keeps_every_variant(tmp_path):
+    generate.write_variants(tmp_path, {"reference": {}, "buggy": {"src/example.py": "x = 1\n"}})
+    for name in ("reference", "buggy"):
+        assert (tmp_path / name / ".keep").read_bytes() == b""
+    assert (tmp_path / "buggy/src/example.py").read_text() == "x = 1\n"
+
+
+def test_certify_rejects_empty_and_missing_directories(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(certify, "ROOT", tmp_path)
+    tests = tmp_path / "tasks/example/tests"
+    empty = tests / "nested/empty"
+    empty.mkdir(parents=True)
+    (tests / "rigor.json").write_text("{}\n")
+    reference = tests / "variants/reference"
+
+    assert certify.main() == 1
+    output = capsys.readouterr().out
+    assert str(empty.relative_to(tmp_path)) in output
+    assert str(reference.relative_to(tmp_path)) in output
+
+    reference.mkdir(parents=True)
+    (empty / ".keep").touch()
+    assert certify.unshippable_task_directories(tmp_path / "tasks") == [reference]
+    (reference / ".keep").touch()
+    assert certify.unshippable_task_directories(tmp_path / "tasks") == []
+
+
+def test_published_task_directories_survive_checkout():
+    assert certify.unshippable_task_directories(FACTORY.parent / "tasks") == []
 
 
 def test_archive_is_deterministic_and_can_remove_files(tmp_path):

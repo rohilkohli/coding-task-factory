@@ -17,6 +17,7 @@ Usage: python factory/certify.py   (writes RIGOR.md, validation/rigor.json and v
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -33,6 +34,16 @@ from issue import TsTests, cpp_fixture_span, mentions_file, ts_split  # noqa: E4
 TS_MODULE = ROOT / ".cache" / "zod" / "node_modules" / "typescript"
 NETWORK_INSTALL = re.compile(r"apt-get|apk add|npm (install|ci)|pnpm |yarn |curl |wget |git clone|"
                              r"pip install(?![^\n]*--no-index)")
+
+
+def unshippable_task_directories(tasks: Path) -> list[Path]:
+    """Find empty directories and test-writing baselines already lost on checkout."""
+    problems = [Path(root) for root, dirs, files in os.walk(tasks) if not dirs and not files]
+    for config in tasks.rglob("tests/rigor.json"):
+        reference = config.parent / "variants" / "reference"
+        if not reference.is_dir():
+            problems.append(reference)
+    return sorted(problems)
 
 
 def harbor_lint_ok(task: Path) -> bool | None:
@@ -363,6 +374,11 @@ def write_matrix(raw: list[dict], patches: dict, rt: dict) -> None:
 
 
 def main() -> int:
+    problems = unshippable_task_directories(ROOT / "tasks")
+    if problems:
+        for path in problems:
+            print(f"[FAIL] Empty or missing task directory: {path.relative_to(ROOT)}")
+        return 1
     raw = collect()
     patches = patch_results()
     rt = redteam_results()

@@ -840,10 +840,14 @@ def testwriter_image(cfg: RepoConfig) -> str:
 
 def write_variants(root: Path, variants: dict[str, dict[str, str]]) -> None:
     for name, files in variants.items():
-        (root / name).mkdir(parents=True, exist_ok=True)
+        variant = root / name
+        variant.mkdir(parents=True, exist_ok=True)
+        # The pristine variant has no overrides, but must survive a Git checkout.
+        (variant / ".keep").touch()
         for rel, text in files.items():
-            (root / name / rel).parent.mkdir(parents=True, exist_ok=True)
-            (root / name / rel).write_text(text)
+            target = variant / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text)
 
 
 def screen_tests(cfg: RepoConfig, image: str, variants: dict[str, dict[str, str]],
