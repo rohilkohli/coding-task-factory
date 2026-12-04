@@ -13,7 +13,9 @@ Usage: python factory/repro_check.py --repo click --strategy bug-injection --cou
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -38,28 +40,38 @@ def main() -> int:
     ap.add_argument("--issue", action="store_true")
     args = ap.parse_args()
     outs = []
+    errors = []
     with tempfile.TemporaryDirectory() as tmp:
         for i in (1, 2):
             out = Path(tmp) / f"run{i}"
-            subprocess.run([sys.executable, str(ROOT / "factory" / "generate.py"), "--repo", args.repo,
-                            "--strategy", args.strategy, "--count", str(args.count), "--seed", str(args.seed),
-                            "--bugs", str(args.bugs), "--adversarial", str(args.adversarial),
-                            *(["--issue"] if args.issue else []), "--out", str(out)], check=False, capture_output=True)
+            cmd = [sys.executable, str(ROOT / "factory" / "generate.py"), "--repo", args.repo,
+                   "--strategy", args.strategy, "--count", str(args.count), "--seed", str(args.seed),
+                   "--bugs", str(args.bugs), "--adversarial", str(args.adversarial),
+                   *(["--issue"] if args.issue else []), "--out", str(out)]
+            proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            tasks = sum(p.is_file() for p in (out / args.repo).glob("*/task.toml"))
             outs.append(tree_hashes(out))
-    same = outs[0] == outs[1] and bool(outs[0])
-    tasks = sorted({k.split("/")[1] for k in outs[0] if k.count("/") >= 2})
-    print(f"[{'OK' if same else 'FAIL'}] {len(outs[0])} files across {len(tasks)} tasks; identical: {same}")
+            if proc.returncode:
+                errors.append(f"generator run {i} exited with code {proc.returncode}")
+                if proc.stdout:
+                    print(proc.stdout.rstrip(), file=sys.stderr)
+            if tasks != args.count:
+                errors.append(f"generator run {i} expected {args.count} task folders, found {tasks}")
+            if errors:
+                break
+    same = not errors and bool(outs[0]) and outs[0] == outs[1]
+    for error in errors:
+        print(f"[FAIL] {error}", file=sys.stderr)
+    print(f"[{'OK' if same else 'FAIL'}] {len(outs[-1])} files across {tasks} tasks; identical: {same}")
     # record the result for the rigor certificate (factory/certify.py)
-    import datetime
-    import json
     record_file = ROOT / "validation" / "repro-checks.json"
     records = json.loads(record_file.read_text()) if record_file.exists() else {}
     key = f"{args.repo}:{args.strategy}" + (f":{args.bugs}bugs" if args.strategy == "multi-bug" else "") + \
         (":issue" if args.issue else "") + f":seed{args.seed}"
-    records[key] = {"identical": same, "files": len(outs[0]), "tasks": len(tasks),
+    records[key] = {"identical": same, "files": len(outs[-1]), "tasks": tasks,
                     "checked": datetime.date.today().isoformat()}
     record_file.write_text(json.dumps(dict(sorted(records.items())), indent=2) + "\n")
-    if not same:
+    if not errors and not same:
         for k in sorted(set(outs[0]) | set(outs[1])):
             if outs[0].get(k) != outs[1].get(k):
                 print("   differs:", k)

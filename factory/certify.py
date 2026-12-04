@@ -457,11 +457,12 @@ def main() -> int:
         lines.append(f"| `{r['task']}` | {r['set']} | {r['kind']} | "
                      f"{'-' if r['kill_rate'] is None else r['kill_rate']} | {status} |")
     (ROOT / "RIGOR.md").write_text("\n".join(lines) + "\n")
-    bad = [r["task"] for r in rows if any(v in ("fail", "unknown") for v in r["checks"].values())]
-    print(f"[{'OK' if not bad else 'WARN'}] {n} tasks certified; {n - len(bad)} pass every applicable check")
-    for t in bad:
-        print("   needs attention:", t)
-    return 0
+    bad = [r for r in rows if any(v in ("fail", "unknown") for v in r["checks"].values())]
+    print(f"[{'FAIL' if bad else 'OK'}] {n - len(bad)}/{n} tasks pass every applicable check")
+    for row in bad:
+        problems = [f"{k}={v}" for k, v in row["checks"].items() if v in ("fail", "unknown")]
+        print(f"   {row['task']}: {', '.join(problems)}")
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

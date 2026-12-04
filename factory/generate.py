@@ -90,6 +90,18 @@ def log(msg: str) -> None:
         print(msg, flush=True)
 
 
+def finish_report(path: Path, report: dict) -> int:
+    path = path.resolve()
+    path.write_text(json.dumps(report, indent=2) + "\n")
+    location = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+    complete = report["accepted"] == report["count_requested"]
+    status = "OK" if complete else "FAIL"
+    log(f"[{status}] {report['accepted']}/{report['count_requested']} tasks from "
+        f"{report['candidates_tried']} candidates in {report['elapsed_sec']}s; "
+        f"funnel {report['funnel']}; report {location}")
+    return 0 if complete else 2
+
+
 # ----------------------------------------------------------------------------
 # Upstream tree, verifier image, test runs
 
@@ -1173,11 +1185,7 @@ def main() -> int:
                   "thresholds": {"min_rigor": args.min_rigor, "min_wrong_fixes": args.min_wrong_fixes},
                   "single_bug_stage": singles_stage, "elapsed_sec": round(time.time() - started, 1),
                   "candidates": records}
-        report_path = out_root / f"report-test-seed{args.seed}.json"
-        report_path.write_text(json.dumps(report, indent=2) + "\n")
-        log(f"[OK] {len(accepted_tw)}/{args.count} tasks from {attempts} candidates in {report['elapsed_sec']}s; "
-            f"funnel {report['funnel']}; report {report_path.relative_to(ROOT)}")
-        return 0 if len(accepted_tw) == args.count else 2
+        return finish_report(out_root / f"report-test-seed{args.seed}.json", report)
     if args.strategy == "multi-bug":
         # stage 1: a pool of individually validated single bugs
         pool_target = args.count * args.bugs + args.bugs
@@ -1218,11 +1226,7 @@ def main() -> int:
         report["instruction_style"] = "issue-report"
     suffix = f"{SHORT[args.strategy]}{args.bugs if args.strategy == 'multi-bug' else ''}" + \
         ("-issue" if args.issue else "")
-    report_path = out_root / f"report-{suffix}-seed{args.seed}.json"
-    report_path.write_text(json.dumps(report, indent=2) + "\n")
-    log(f"[OK] {len(accepted)}/{args.count} tasks from {attempts} candidates in {report['elapsed_sec']}s; "
-        f"funnel {report['funnel']}; report {report_path.relative_to(ROOT)}")
-    return 0 if len(accepted) == args.count else 2
+    return finish_report(out_root / f"report-{suffix}-seed{args.seed}.json", report)
 
 
 def funnel(records: list[dict]) -> dict[str, int]:
