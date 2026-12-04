@@ -32,9 +32,9 @@ Every task is checked in three states, as the challenge asks: the **original cod
 | `jsoncpp-bug-ourreader-getlocationlineandcolumn-e0d025-issue` | bug fix from a bug report | ✅ 1/1 pass | ✅ 1/1 fail | ✅ reward 1 | ✅ reward 0 | ✅ 339 tests still pass | ✅ 6/6 | — | ✅ | ✅ 2/2 |
 | `jsoncpp-bug-value-czstring-operator-95f29e` | bug fix | ✅ 52/52 pass | ✅ 52/52 fail | ✅ reward 1 | ✅ reward 0 | ✅ 288 tests still pass | ✅ 5/6 | — | ✅ | ✅ 2/2 |
 | `jsoncpp-bug-value-czstring-operator-95f29e-issue` | bug fix from a bug report | ✅ 52/52 pass | ✅ 52/52 fail | ✅ reward 1 | ✅ reward 0 | ✅ 288 tests still pass | ✅ 5/6 | — | ✅ | ✅ 2/2 |
+| `jsoncpp-impl-builtstyledstreamwriter-writevalue-772740` | implement function | ✅ 76/76 pass | ✅ 76/76 fail | ✅ reward 1 | ✅ reward 0 | ✅ 264 tests still pass | ✅ 6/6 | — | ✅ | ❔ |
 | `jsoncpp-impl-builtstyledstreamwriter-writewithindent-46b8db` | implement function | ✅ 28/28 pass | ✅ 28/28 fail | ✅ reward 1 | ✅ reward 0 | ✅ 312 tests still pass | ✅ 3/3 | — | ✅ | ✅ 2/2 |
 | `jsoncpp-impl-ourreader-readcppstylecomment-fcbe5f` | implement function | ✅ 69/69 pass | ✅ 69/69 fail | ✅ reward 1 | ✅ reward 0 | ✅ 271 tests still pass | ✅ 5/6 | — | ✅ | ✅ 2/2 |
-| `jsoncpp-impl-path-resolve-087a97` | implement function | ✅ 1/1 pass | ✅ 1/1 fail | ✅ reward 1 | ✅ reward 0 | ✅ 339 tests still pass | ✅ 6/6 | — | ✅ | ✅ 2/2 |
 | `jsoncpp-multi-unindent-isconvertibleto-readarray-bd1d50` | multi-bug fix | ✅ 44/44 pass | ✅ 44/44 fail | ✅ reward 1 | ✅ reward 0 | ✅ 296 tests still pass | ✅ 12/12 | ✅ 6/6 | ✅ | ✅ 2/2 |
 | `jsoncpp-multi-unindent-isconvertibleto-readarray-bd1d50-issue` | multi-bug fix from a bug report | ✅ 44/44 pass | ✅ 44/44 fail | ✅ reward 1 | ✅ reward 0 | ✅ 296 tests still pass | ✅ 12/12 | ✅ 6/6 | ✅ | ✅ 2/2 |
 | `jsoncpp-multi-writearrayvalue-readnumber-bfed51` | multi-bug fix | ✅ 78/78 pass | ✅ 78/78 fail | ✅ reward 1 | ✅ reward 0 | ✅ 262 tests still pass | ✅ 7/8 | ✅ 2/2 | ✅ | ✅ 2/2 |

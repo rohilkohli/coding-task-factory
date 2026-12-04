@@ -3,13 +3,15 @@
   "strategy": "function-removal",
   "seed": 1,
   "count_requested": 3,
-  "candidates_tried": 9,
+  "candidates_tried": 11,
   "accepted": 3,
   "funnel": {
     "accepted": 3,
+    "rejected:hangs": 1,
+    "rejected:too-broad": 2,
+    "rejected:too-few-target-tests": 1,
     "rejected:too-few-wrong-fixes": 1,
-    "rejected:weak-tests": 4,
-    "surplus": 1
+    "rejected:weak-tests": 3
   },
   "reference": {
     "tests": 340,
@@ -20,14 +22,15 @@
     "min_kill_rate": 0.75,
     "max_f2p_fraction": 0.25,
     "adversarial_per_task": 6,
-    "min_wrong_fixes": 3
+    "min_wrong_fixes": 3,
+    "min_target_tests": 3
   },
   "tasks": [
-    "jsoncpp-impl-path-resolve-087a97",
     "jsoncpp-impl-builtstyledstreamwriter-writewithindent-46b8db",
-    "jsoncpp-impl-ourreader-readcppstylecomment-fcbe5f"
+    "jsoncpp-impl-ourreader-readcppstylecomment-fcbe5f",
+    "jsoncpp-impl-builtstyledstreamwriter-writevalue-772740"
   ],
-  "elapsed_sec": 0.6,
+  "elapsed_sec": 270.8,
   "candidates": [
     {
       "index": 1,
@@ -50,15 +53,8 @@
       "change": "body removed (15 lines)",
       "f2p": 1,
       "p2p": 339,
-      "adversarial": {
-        "mutants": 6,
-        "killed": 6,
-        "kill_rate": 1.0,
-        "partial_fixes": 0,
-        "partial_killed": 0,
-        "survivors": []
-      },
-      "status": "accepted"
+      "status": "rejected",
+      "reason": "too-few-target-tests"
     },
     {
       "index": 3,
@@ -114,22 +110,8 @@
       "function": "Value::isIntegral",
       "line": 1467,
       "change": "body removed (13 lines)",
-      "f2p": 7,
-      "p2p": 333,
-      "adversarial": {
-        "mutants": 6,
-        "killed": 3,
-        "kill_rate": 0.5,
-        "partial_fixes": 0,
-        "partial_killed": 0,
-        "survivors": [
-          "Value::isIntegral: >= -> <= @ offset 45418",
-          "Value::isIntegral: <= -> < @ offset 45444",
-          "Value::isIntegral: <= -> >= @ offset 45444"
-        ]
-      },
       "status": "rejected",
-      "reason": "weak-tests"
+      "reason": "hangs"
     },
     {
       "index": 6,
@@ -188,8 +170,7 @@
         "partial_killed": 0,
         "survivors": []
       },
-      "status": "surplus",
-      "reason": "target count already reached"
+      "status": "accepted"
     },
     {
       "index": 9,
@@ -213,6 +194,30 @@
       },
       "status": "rejected",
       "reason": "weak-tests"
+    },
+    {
+      "index": 10,
+      "id": "jsoncpp-impl-reader-readnumber-c9b34e",
+      "file": "src/lib_json/json_reader.cpp",
+      "function": "Reader::readNumber",
+      "line": 399,
+      "change": "body removed (16 lines)",
+      "f2p": 113,
+      "p2p": 227,
+      "status": "rejected",
+      "reason": "too-broad"
+    },
+    {
+      "index": 11,
+      "id": "jsoncpp-impl-value-find-3c528e",
+      "file": "src/lib_json/json_value.cpp",
+      "function": "Value::find",
+      "line": 1154,
+      "change": "body removed (11 lines)",
+      "f2p": 242,
+      "p2p": 98,
+      "status": "rejected",
+      "reason": "too-broad"
     }
   ]
 }

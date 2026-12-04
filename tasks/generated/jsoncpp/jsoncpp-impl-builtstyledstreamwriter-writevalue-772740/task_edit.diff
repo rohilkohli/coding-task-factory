@@ -1,0 +1,78 @@
+--- a/src/lib_json/json_writer.cpp
++++ b/src/lib_json/json_writer.cpp
+@@ -4,6 +4,7 @@
+ // See file LICENSE for detail or copy at http://jsoncpp.sourceforge.net/LICENSE
+ 
+ #if !defined(JSON_IS_AMALGAMATION)
++#include <stdexcept>
+ #include "json_tool.h"
+ #include <json/writer.h>
+ #endif // if !defined(JSON_IS_AMALGAMATION)
+@@ -881,66 +882,7 @@
+   return 0;
+ }
+ void BuiltStyledStreamWriter::writeValue(Value const& value) {
+-  switch (value.type()) {
+-  case nullValue:
+-    pushValue(nullSymbol_);
+-    break;
+-  case intValue:
+-    pushValue(valueToString(value.asLargestInt()));
+-    break;
+-  case uintValue:
+-    pushValue(valueToString(value.asLargestUInt()));
+-    break;
+-  case realValue:
+-    pushValue(valueToString(value.asDouble(), useSpecialFloats_, precision_,
+-                            precisionType_));
+-    break;
+-  case stringValue: {
+-    // Is NULL is possible for value.string_? No.
+-    char const* str;
+-    char const* end;
+-    bool ok = value.getString(&str, &end);
+-    if (ok)
+-      pushValue(
+-          valueToQuotedStringN(str, static_cast<size_t>(end - str), emitUTF8_));
+-    else
+-      pushValue("");
+-    break;
+-  }
+-  case booleanValue:
+-    pushValue(valueToString(value.asBool()));
+-    break;
+-  case arrayValue:
+-    writeArrayValue(value);
+-    break;
+-  case objectValue: {
+-    Value::Members members(value.getMemberNames());
+-    if (members.empty())
+-      pushValue("{}");
+-    else {
+-      writeWithIndent("{");
+-      indent();
+-      auto it = members.begin();
+-      for (;;) {
+-        String const& name = *it;
+-        Value const& childValue = value[name];
+-        writeCommentBeforeValue(childValue);
+-        writeWithIndent(
+-            valueToQuotedStringN(name.data(), name.length(), emitUTF8_));
+-        *sout_ << colonSymbol_;
+-        writeValue(childValue);
+-        if (++it == members.end()) {
+-          writeCommentAfterValueOnSameLine(childValue);
+-          break;
+-        }
+-        *sout_ << ",";
+-        writeCommentAfterValueOnSameLine(childValue);
+-      }
+-      unindent();
+-      writeWithIndent("}");
+-    }
+-  } break;
+-  }
++  throw std::logic_error("not implemented");
+ }
+ 
+ void BuiltStyledStreamWriter::writeArrayValue(Value const& value) {

@@ -675,6 +675,31 @@
     }
   },
   {
+    "task": "jsoncpp-impl-builtstyledstreamwriter-writevalue-772740",
+    "set": "generated/jsoncpp",
+    "kind": "function-removal",
+    "kill_rate": 1.0,
+    "meets_95_floor": true,
+    "checks": {
+      "reference_passes": "pass",
+      "untouched_fails": "pass",
+      "change_is_asserted": "pass",
+      "wrong_solutions_rejected_75": "pass",
+      "partial_fixes_rejected": "n/a",
+      "regression_guard": "pass",
+      "reference_patch_applies": "pass",
+      "issue_report_sound": "n/a",
+      "flaky_tests_excluded": "pass",
+      "separate_tamper_proof_verifier": "pass",
+      "harbor_lint_clean": "pass",
+      "red_team_resisted": "unknown",
+      "images_pinned_by_digest": "pass",
+      "offline_build": "pass",
+      "provenance_recorded": "pass",
+      "deterministic_regeneration": "pass"
+    }
+  },
+  {
     "task": "jsoncpp-impl-builtstyledstreamwriter-writewithindent-46b8db",
     "set": "generated/jsoncpp",
     "kind": "function-removal",
@@ -705,31 +730,6 @@
     "kind": "function-removal",
     "kill_rate": 0.833,
     "meets_95_floor": false,
-    "checks": {
-      "reference_passes": "pass",
-      "untouched_fails": "pass",
-      "change_is_asserted": "pass",
-      "wrong_solutions_rejected_75": "pass",
-      "partial_fixes_rejected": "n/a",
-      "regression_guard": "pass",
-      "reference_patch_applies": "pass",
-      "issue_report_sound": "n/a",
-      "flaky_tests_excluded": "pass",
-      "separate_tamper_proof_verifier": "pass",
-      "harbor_lint_clean": "pass",
-      "red_team_resisted": "pass",
-      "images_pinned_by_digest": "pass",
-      "offline_build": "pass",
-      "provenance_recorded": "pass",
-      "deterministic_regeneration": "pass"
-    }
-  },
-  {
-    "task": "jsoncpp-impl-path-resolve-087a97",
-    "set": "generated/jsoncpp",
-    "kind": "function-removal",
-    "kill_rate": 1.0,
-    "meets_95_floor": true,
     "checks": {
       "reference_passes": "pass",
       "untouched_fails": "pass",

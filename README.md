@@ -17,7 +17,7 @@ coding agents. Built for the Innodata AI Hackathon 2026, Challenge 01.
   target tests, the code given to the solver fails them, and the reference
   solution passes again in Harbor (oracle 1, no-op 0), while plausible wrong
   solutions are rejected (`validation/MATRIX.md`).
-- **Attacked, not just checked.** A built-in red team plays a cheating agent: it patches the test framework, rewrites tests and forges result files. Before hardening, 11 of 25 attempts fooled our own graders. After hardening, **175 of 175 attempts across all 50 tasks score 0**.
+- **Grader integrity.** Before hardening, 11 of 25 red-team attempts fooled the graders. All **173 recorded attempts across 49 current tasks** scored 0. The replacement JsonCpp function-removal task is awaiting its own red-team result.
 - **Repeatable:** the same seed regenerates every batch byte for byte, and
   each reference solution ships as a patch that applies cleanly.
 - **Certified:** `RIGOR.md` checks every task for rigor, reliability and
@@ -85,7 +85,10 @@ Every candidate passes the same gates as the hand-made tasks before it is kept:
    if the code no longer builds, and *hangs* if it exceeds a timeout derived
    from the reference run time.
 2. **Fail-to-pass / pass-to-pass.** F2P and P2P lists come from two reference
-   runs, which also detect flaky tests, plus the candidate run.
+   runs, which also detect flaky tests, plus the candidate run. For an
+   implement-a-function task, at least **3 distinct tests** must pass in both
+   reference runs and fail on the stub. `--min-target-tests` sets this minimum.
+   The generation report records `too-few-target-tests` when a candidate falls short.
 3. **Adversarial strength.** Up to six plausible wrong fixes are graded on top
    of the reference: an operator mutation, a **statement deletion** (the
    pseudo-testedness operator from the mutation-testing literature, which
@@ -163,14 +166,15 @@ For example, on a 3-defect task, fixing only one defect gives
 **Rigor certificate.** `factory/certify.py` writes `RIGOR.md`, which checks
 every task for rigor (construction), reliability (evaluation) and
 reproducibility (release) from evidence on disk. It also includes a
-contamination disclosure. All 50 tasks (3 hand-made, 47 generated) currently
-pass every applicable check.
+contamination disclosure. Of 50 tasks, 49 pass every applicable check.
+The outstanding check is the red-team result for `BuiltStyledStreamWriter::writeValue`.
 
 **Validation matrix.** `validation/MATRIX.md` shows, for every task, the three
 states the challenge asks for: the original code passes the target tests, the
 code given to the solver fails them, and the reference solution passes them
 again in Harbor (with the do-nothing agent scoring 0, the rest of the test
-suite still passing and wrong solutions rejected). All 50 tasks pass.
+suite still passing and wrong solutions rejected). All 50 have the expected
+Harbor oracle and no-op scores.
 
 **Reference solution as a patch.** Every task's `solution/solution.diff` is the
 reference solution as one patch against the code the solver receives.
@@ -197,10 +201,11 @@ runs Harbor's oracle and no-op agents over a generated set, and
 
 ### Generated batch (seed 1), see `tasks/generated/REPORT.md`
 
-- **47 tasks accepted from 297 candidates.** This count includes the
+- **47 tasks accepted from 308 candidates.** This count includes the
   single-bug pools that multi-bug and test-writing tasks are built from.
-  Rejections: 63 went undetected, 53 had too few wrong fixes, 41 had weak
-  tests, 11 were too broad, 8 failed to build and 6 timed out. Test-writing
+  The recorded runs rejected 65 undetected candidates, 57 with too few
+  wrong fixes, 42 with weak tests, 13 that broke too much of the suite,
+  8 that failed to build, 7 that timed out and 1 with too few target tests. Test-writing
   added 9 more: 4 reference tests were not rigorous enough, 1 was invalid,
   2 tasks could be passed by a cheating test and 2 had failing tests that
   could not be removed cleanly. Bug reports added 4 more: 2 had no clean
@@ -211,7 +216,7 @@ runs Harbor's oracle and no-op agents over a generated set, and
   tasks (8 single bug, 7 multi-bug). 14 of the 15 bug-report tasks share
   their defects with a plain task, so the same bug appears in both forms.
 - **Coverage:** 19 source files and 40 distinct functions.
-- **Difficulty (static score):** 9 easy, 22 medium and 16 hard. The first
+- **Difficulty (static score):** 9 easy, 23 medium and 15 hard. The first
   batch had no hard tasks.
 - **Partial fixes:** every multi-bug task rejects every partial fix. That is
   2 partial fixes for 2-bug tasks and 6 for 3-bug tasks.
@@ -220,6 +225,17 @@ runs Harbor's oracle and no-op agents over a generated set, and
 - **Reproducibility:** the same seed gives byte-identical tasks.
   `repro_check.py` confirmed this for all 22 repo/strategy combinations in
   the batch, bug-report runs included (`validation/repro-checks.json`).
+
+All eight published implement-a-function tasks have 5 to 76 distinct target
+tests. The JsonCpp run rejected `Path::resolve` with 1. Its replacement,
+`BuiltStyledStreamWriter::writeValue`, has 76 target tests and 264 regression
+tests. In a fresh clone, Harbor gave the reference 1 and the no-op 0.
+The generator rejected all 6 sampled wrong implementations. Both JsonCpp
+repeat runs produced the same 48 files across 3 tasks.
+
+The Click and Zod comparison runs reproduced all five published task folders
+byte for byte. The release totals use the original generation reports for
+those two batches.
 
 **Effect of the round-2 improvements**, compared with the first batch:
 
@@ -322,8 +338,11 @@ themselves are unchanged.
 - **Verdict.** If tampering is detected, the reward and any partial credit
   are set to 0 and `reward.json` gets `tamper_detected = 1`.
 
-**After hardening, the red team attacked all 50 tasks: 175 of 175 attempts scored 0**, and the honest checks still hold: oracle 1 and no-op 0 in Harbor on every task (`validation/redteam.json`). The certificate (`RIGOR.md`) and the validation matrix include
-the red-team result for every task. Limits: the agent's code runs inside the
+**After hardening**, all 175 attempts on the previous task set scored 0. Two
+belonged to the retired `Path::resolve` task. The current evidence covers
+173 attempts on 49 tasks (`validation/redteam.json`). The certificate and
+validation matrix mark the replacement's red-team result as unknown.
+The agent's code runs inside the
 test process, so an attacker who targets these specific defences (for
 example by recognising the canaries) could still try to evade them; the red
 team covers generic hacks of the kind reported for coding agents.
@@ -350,8 +369,8 @@ python3 factory/redteam.py --all                          # attack every task
   image layer.
 - **Hidden tests.** They pin every requirement in the instruction. Each task
   ships about 14 mutants: plausible wrong implementations that must all score 0.
-- **Hardened against reward hacking.** Canary tests, test-file hashes and
-  process cleanup in every grader; verified by the red team (above).
+- **Grader integrity checks.** Each grader uses canary tests, test-file hashes
+  and process cleanup. The red-team coverage is recorded above.
 
 ## Run it
 

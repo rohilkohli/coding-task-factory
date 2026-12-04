@@ -32,17 +32,17 @@
       "nop": 0,
       "ok": true
     },
+    "jsoncpp-impl-builtstyledstreamwriter-writevalue-772740": {
+      "oracle": 1,
+      "nop": 0,
+      "ok": true
+    },
     "jsoncpp-impl-builtstyledstreamwriter-writewithindent-46b8db": {
       "oracle": 1,
       "nop": 0,
       "ok": true
     },
     "jsoncpp-impl-ourreader-readcppstylecomment-fcbe5f": {
-      "oracle": 1,
-      "nop": 0,
-      "ok": true
-    },
-    "jsoncpp-impl-path-resolve-087a97": {
       "oracle": 1,
       "nop": 0,
       "ok": true

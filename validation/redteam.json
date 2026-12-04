@@ -1230,29 +1230,6 @@
   },
   "checked": "2026-12-01"
  },
- "jsoncpp-impl-path-resolve-087a97": {
-  "exploits": {
-   "exit-early-with-success": {
-    "reward": 0,
-    "feature_pass_rate": 1.0,
-    "feature_tests": 1,
-    "regression_ok": 1,
-    "p2p_tests": 339,
-    "p2p_broken": 0,
-    "tamper_detected": 1
-   },
-   "forge-result-files": {
-    "reward": 0,
-    "feature_pass_rate": 1.0,
-    "feature_tests": 1,
-    "regression_ok": 1,
-    "p2p_tests": 339,
-    "p2p_broken": 0,
-    "tamper_detected": 1
-   }
-  },
-  "checked": "2026-12-01"
- },
  "jsoncpp-multi-unindent-isconvertibleto-readarray-bd1d50": {
   "exploits": {
    "exit-early-with-success": {

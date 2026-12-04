@@ -16,6 +16,7 @@ import json
 import subprocess
 import sys
 import tarfile
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -91,6 +92,16 @@ def test_edits_apply_back_to_front():
 ])
 def test_target_test_rejection(strategy, targets, minimum, reason):
     assert generate.target_test_rejection(strategy, targets, 100, minimum, 0.25) == reason
+
+
+def test_published_function_removals_have_enough_target_tests():
+    for config in (FACTORY.parent / "tasks/generated").glob("*/*/task.toml"):
+        metadata = tomllib.loads(config.read_text())["metadata"]
+        if metadata["generator"] == "function-removal":
+            tests = (config.parent / "tests/f2p.txt").read_text().splitlines()
+            targets = {test.strip() for test in tests if test.strip()}
+            assert len(targets) == len(tests) == metadata["f2p_tests"], config.parent.name
+            assert len(targets) >= 3, config.parent.name
 
 
 # ----------------------------------------------------------------------------

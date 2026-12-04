@@ -46,8 +46,16 @@ def main() -> None:
     print("| Repo | Strategy | Seed | Candidates tried | Accepted | Rejections | Time |")
     print("|---|---|---|---|---|---|---|")
     totals = Counter()
+    below_minimum = []
     for path in reports:
         r = json.loads(path.read_text())
+        if r["strategy"] == "function-removal":
+            for candidate in r.get("candidates", []):
+                if candidate.get("reason") == "too-few-target-tests":
+                    below_minimum.append(
+                        f"- {r['repo']} `{candidate['function']}` "
+                        f"({candidate['f2p']} of {r['thresholds']['min_target_tests']} required target tests)"
+                    )
         # issue-report runs re-use the candidates of the matching plain run: only
         # their bug-report rejections are new, so only those count towards totals
         issue = r.get("instruction_style") == "issue-report"
@@ -84,6 +92,10 @@ def main() -> None:
     for key, label in REASONS.items():
         if totals[key]:
             print(f"- {totals[key]} × {key}: {label}")
+
+    if below_minimum:
+        print("\n### Function-removal candidates rejected for too few target tests\n")
+        print("\n".join(below_minimum))
 
     tasks = sorted(p for p in GEN.glob("*/*") if (p / "task.toml").exists())
     print("\n## Accepted tasks\n")

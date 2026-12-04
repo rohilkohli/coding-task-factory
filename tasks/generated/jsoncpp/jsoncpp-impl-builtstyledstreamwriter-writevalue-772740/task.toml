@@ -2,9 +2,9 @@ schema_version = "1.4"
 artifacts = [{ source = "/app/src/lib_json" }, { source = "/app/include" }]
 
 [task]
-name = "coding-task-factory/jsoncpp-impl-path-resolve-087a97"
+name = "coding-task-factory/jsoncpp-impl-builtstyledstreamwriter-writevalue-772740"
 version = "1.0.0"
-description = "Re-implement Path::resolve (src/lib_json/json_value.cpp)"
+description = "Re-implement BuiltStyledStreamWriter::writeValue (src/lib_json/json_writer.cpp)"
 authors = []
 keywords = ["cpp", "jsoncpp", "feature-implementation", "generated"]
 
@@ -14,21 +14,21 @@ seed = 1
 source_repo = "https://github.com/open-source-parsers/jsoncpp"
 source_commit = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
 language = "cpp"
-file = "src/lib_json/json_value.cpp"
-function = "Path::resolve"
-line = 1728
-change = "body removed (15 lines)"
-f2p_tests = 1
-p2p_tests = 339
+file = "src/lib_json/json_writer.cpp"
+function = "BuiltStyledStreamWriter::writeValue"
+line = 883
+change = "body removed (59 lines)"
+f2p_tests = 76
+p2p_tests = 264
 adversarial_mutants = 6
 adversarial_killed = 6
 partial_fixes_rejected = 0
-difficulty = "hard"
-difficulty_score = 3
-difficulty_explanation = "Static estimate (score 3): 1 change location(s) in 1 file(s), 15 line(s) to fix or write, 1 failing test(s) as signal."
+difficulty = "medium"
+difficulty_score = 2
+difficulty_explanation = "Static estimate (score 2): 1 change location(s) in 1 file(s), 59 line(s) to fix or write, 76 failing test(s) as signal."
 change_locations = 1
 change_files = 1
-change_lines = 15
+change_lines = 59
 category = "feature-implementation"
 
 [verifier]

@@ -224,6 +224,15 @@
     "present": true,
     "result_matches": true
   },
+  "jsoncpp-impl-builtstyledstreamwriter-writevalue-772740": {
+    "applies": true,
+    "files": 1,
+    "lines_added": 60,
+    "lines_removed": 2,
+    "matches_expected": true,
+    "present": true,
+    "result_matches": true
+  },
   "jsoncpp-impl-builtstyledstreamwriter-writewithindent-46b8db": {
     "applies": true,
     "files": 1,
@@ -237,15 +246,6 @@
     "applies": true,
     "files": 1,
     "lines_added": 13,
-    "lines_removed": 2,
-    "matches_expected": true,
-    "present": true,
-    "result_matches": true
-  },
-  "jsoncpp-impl-path-resolve-087a97": {
-    "applies": true,
-    "files": 1,
-    "lines_added": 15,
     "lines_removed": 2,
     "matches_expected": true,
     "present": true,

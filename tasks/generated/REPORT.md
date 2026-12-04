@@ -14,7 +14,7 @@
 | click | test-writing | 1 | 8 | 3 | 3 oracle-not-rigorous, 1 cheat-test-passes, 1 oracle-invalid; single-bug pool: 9 validated from 20 (6 undetected, 2 weak-tests) | 10.9 min |
 | jsoncpp | bug-injection, issue report | 1 | 20 | 3 | 5 weak-tests, 4 too-few-wrong-fixes, 4 undetected, 3 build-failure | 0.9 min |
 | jsoncpp | bug-injection | 1 | 13 | 3 | 3 too-few-wrong-fixes, 3 undetected, 2 build-failure, 2 weak-tests | 0.6 min |
-| jsoncpp | function-removal | 1 | 9 | 3 | 4 weak-tests, 1 too-few-wrong-fixes | 0.0 min (cached re-run) |
+| jsoncpp | function-removal | 1 | 11 | 3 | 3 weak-tests, 2 too-broad, 1 hangs, 1 too-few-target-tests, 1 too-few-wrong-fixes | 4.5 min |
 | jsoncpp | multi-bug (2 bugs), issue report | 1 | 3 | 2 | 1 issue-no-reproduction; single-bug pool: 6 validated from 33 (8 undetected, 7 too-few-wrong-fixes, 6 weak-tests, 2 build-failure, 2 too-broad, 1 hangs) | 0.0 min (cached re-run) |
 | jsoncpp | multi-bug (2 bugs) | 1 | 3 | 2 | no rejected groups; single-bug pool: 6 validated from 33 (8 undetected, 7 too-few-wrong-fixes, 6 weak-tests, 2 build-failure, 2 too-broad, 1 hangs) | 0.1 min (cached re-run) |
 | jsoncpp | multi-bug (3 bugs), issue report | 1 | 2 | 1 | 1 issue-no-reproduction; single-bug pool: 6 validated from 42 (11 too-few-wrong-fixes, 10 weak-tests, 7 undetected, 4 too-broad, 2 build-failure) | 0.1 min (cached re-run) |
@@ -27,12 +27,13 @@
 | zod | multi-bug (2 bugs) | 1 | 2 | 1 | no rejected groups; single-bug pool: 4 validated from 13 (5 undetected, 3 too-few-wrong-fixes) | 0.1 min (cached re-run) |
 | zod | test-writing | 1 | 7 | 3 | 2 tests-not-removable, 1 cheat-test-passes, 1 oracle-not-rigorous; single-bug pool: 9 validated from 35 (14 undetected, 7 too-few-wrong-fixes, 4 weak-tests, 1 hangs) | 76.7 min |
 
-**Total: 47 tasks accepted from 306 candidates.** Issue-report versions are built from the same candidates as the plain runs, so they add tasks but no new candidates. Rejection reasons:
+**Total: 47 tasks accepted from 308 candidates.** Issue-report versions are built from the same candidates as the plain runs, so they add tasks but no new candidates. Rejection reasons:
 - 65 × undetected: no test notices the change
-- 11 × too-broad: change breaks too much of the suite
+- 1 × too-few-target-tests: too few stable tests fail when the function body is removed
+- 13 × too-broad: change breaks too much of the suite
 - 8 × build-failure: code no longer builds/loads
-- 6 × hangs: run exceeded the time limit (hang or extreme slowdown)
-- 43 × weak-tests: tests accept too many wrong fixes
+- 7 × hangs: run exceeded the time limit (hang or extreme slowdown)
+- 42 × weak-tests: tests accept too many wrong fixes
 - 57 × too-few-wrong-fixes: fewer than 3 wrong fixes could be built
 - 2 × tests-not-removable: test-writing: the failing tests could not be removed cleanly from the agent's copy
 - 1 × oracle-invalid: test-writing: reference test does not pass/fail as required
@@ -40,6 +41,10 @@
 - 2 × cheat-test-passes: test-writing: a cheating test (no assertion / always fails / source peek) would earn credit
 - 2 × issue-no-reproduction: issue report: no failing test gives a short reproduction with a usable failure message that does not reveal the fix
 - 2 × issue-tests-not-removable: issue report: some failing tests could not be removed cleanly from the solver's copy
+
+### Function-removal candidates rejected for too few target tests
+
+- jsoncpp `Path::resolve` (1 of 3 required target tests)
 
 ## Accepted tasks
 
@@ -69,9 +74,9 @@
 | `jsoncpp-bug-ourreader-getlocationlineandcolumn-e0d025-issue` | cpp | bug-injection (issue report) | `OurReader::getLocationLineAndColumn` | `==` -> `!=` | 1 | 1 | 339 | 6/6 | medium (2) |
 | `jsoncpp-bug-value-czstring-operator-95f29e` | cpp | bug-injection | `Value::CZString::operator==` | removed `!` | 1 | 52 | 288 | 5/6 | easy (-1) |
 | `jsoncpp-bug-value-czstring-operator-95f29e-issue` | cpp | bug-injection (issue report) | `Value::CZString::operator==` | removed `!` | 1 | 52 | 288 | 5/6 | easy (0) |
+| `jsoncpp-impl-builtstyledstreamwriter-writevalue-772740` | cpp | function-removal | `BuiltStyledStreamWriter::writeValue` | body removed (59 lines) | 1 | 76 | 264 | 6/6 | medium (2) |
 | `jsoncpp-impl-builtstyledstreamwriter-writewithindent-46b8db` | cpp | function-removal | `BuiltStyledStreamWriter::writeWithIndent` | body removed (4 lines) | 1 | 28 | 312 | 3/3 | medium (1) |
 | `jsoncpp-impl-ourreader-readcppstylecomment-fcbe5f` | cpp | function-removal | `OurReader::readCppStyleComment` | body removed (11 lines) | 1 | 69 | 271 | 5/6 | medium (1) |
-| `jsoncpp-impl-path-resolve-087a97` | cpp | function-removal | `Path::resolve` | body removed (15 lines) | 1 | 1 | 339 | 6/6 | hard (3) |
 | `jsoncpp-multi-unindent-isconvertibleto-readarray-bd1d50` | cpp | multi-bug | `StyledStreamWriter::unindent, Value::isConvertibleTo, Reader::readArray` | StyledStreamWriter::unindent: `>=` -> `<=`; Value::isConvertibleTo: `&&` -> `\|\|`; Reader::readArray: `true` -> `false` | 3 | 44 | 296 | 12/12 (incl. 6 partial) | hard (5) |
 | `jsoncpp-multi-unindent-isconvertibleto-readarray-bd1d50-issue` | cpp | multi-bug (issue report) | `StyledStreamWriter::unindent, Value::isConvertibleTo, Reader::readArray` | StyledStreamWriter::unindent: `>=` -> `<=`; Value::isConvertibleTo: `&&` -> `\|\|`; Reader::readArray: `true` -> `false` | 3 | 44 | 296 | 12/12 (incl. 6 partial) | hard (6) |
 | `jsoncpp-multi-writearrayvalue-readnumber-bfed51` | cpp | multi-bug | `StyledStreamWriter::writeArrayValue, Reader::readNumber` | StyledStreamWriter::writeArrayValue: `==` -> `!=`; Reader::readNumber: `==` -> `!=` | 2 | 78 | 262 | 7/8 (incl. 2 partial) | hard (3) |
@@ -97,7 +102,7 @@
 
 - Languages: {'python': 18, 'cpp': 18, 'typescript': 11}
 - Task kinds: {'bug-injection': 8, 'bug-injection (issue report)': 8, 'function-removal': 8, 'multi-bug': 7, 'multi-bug (issue report)': 7, 'test-writing': 9}
-- Difficulty (static score: locations, files, lines, failure signal): {'easy': 9, 'medium': 22, 'hard': 16}
+- Difficulty (static score: locations, files, lines, failure signal): {'easy': 9, 'medium': 23, 'hard': 15}
 - Distinct source files: 19; distinct functions: 40
 
 ## Harbor verification

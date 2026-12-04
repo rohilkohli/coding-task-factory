@@ -1,6 +1,6 @@
 # Coding Task Factory: project summary
 
-Status as of **2 December 2026** (repository commit `e55267d` plus this file).
+Status as of **4 December 2026**.
 Innodata AI Hackathon 2026, Track 1, Challenge 01 "Coding Task Factory".
 Prototype submission closes **6 December 2026, 11:59 PM IST**.
 
@@ -51,7 +51,8 @@ candidate task it:
    container. A candidate is rejected if no test notices the change, if it
    breaks too much of the suite, if it fails to build or if it hangs.
 4. **Records fail-to-pass and pass-to-pass tests** from two reference runs (so
-   flaky tests are excluded) plus the candidate run.
+   flaky tests are excluded) plus the candidate run. For function removal,
+   at least three distinct tests must pass on the reference and fail on the stub.
 5. **Attacks it with wrong answers.** Plausible wrong fixes (operator swaps,
    deleted statements, partial fixes) must score 0. A task needs at least 3
    wrong fixes, and at least 75% of them must be rejected.
@@ -86,10 +87,11 @@ validation, and jsoncpp special floats.
 | Write a test | 3 | 3 | 3 | 9 |
 | **Total** | **19** | **19** | **12** | **50** |
 
-- **Funnel:** 47 generated tasks accepted from 297 candidates. The top
-  rejection reasons were: 63 undetected, 53 too few wrong fixes, 41 weak tests.
+- **Funnel:** 47 generated tasks accepted from 308 candidates. The most common
+  recorded rejections were 65 undetected, 57 with too few wrong fixes and
+  42 with weak tests. The JsonCpp run also rejected one function with too few target tests.
   Every rejection reason is recorded in `tasks/generated/REPORT.md`.
-- **Difficulty (static estimate):** 9 easy, 22 medium, 16 hard.
+- **Difficulty (static estimate):** 9 easy, 23 medium, 15 hard.
 - **Coverage:** 19 source files and 40 distinct functions.
 - 14 of the 15 bug-report tasks share their defect with a "tests listed"
   task, so the same bug exists in two forms (symptoms only, or failing tests
@@ -99,19 +101,18 @@ validation, and jsoncpp special floats.
 
 | Evidence | Result | Where |
 |---|---|---|
-| Harbor oracle = 1 and no-op = 0 | 47/47 generated (working copy) and 3/3 hand-made (oracle ×3) | `tasks/generated/*/harbor-check.json`, `jobs/` (local) |
+| Harbor oracle = 1 and no-op = 0 | 47/47 generated and 3/3 hand-made (oracle ×3) | `tasks/generated/*/harbor-check.json`, `jobs/` (local) |
 | Three-state validation matrix (original passes, given code fails, reference passes) | 50/50 | `validation/MATRIX.md` |
 | Reference patch applies and reproduces the reference files | 50/50 | `validation/solution-diffs.json` |
-| Wrong solutions rejected | every task meets the 75% gate; 18+ tasks also meet a 95% floor | `RIGOR.md` |
+| Wrong solutions rejected | 50/50 meet the 75% gate and 32/50 meet a 95% floor | `RIGOR.md` |
 | Hand-made tasks: hidden tests versus upstream tests | 42/42 mutants rejected (upstream tests alone: 29/42) | `validation/SUMMARY.md` |
 | Same seed gives byte-identical tasks | 22/22 batches | `validation/repro-checks.json` |
-| Rigor certificate (14 checks: rigor, reliability, reproducibility) | 50/50 pass every applicable check | `RIGOR.md` |
+| Rigor certificate (16 checks across rigor, reliability and reproducibility) | 49/50 pass every applicable check. The replacement has one unknown red-team result. | `RIGOR.md` |
 | `harbor lint` | clean | `RIGOR.md` |
-| Factory unit tests | 19 passing; GitHub Actions workflow passing | `factory/tests/`, `.github/workflows/` |
+| Factory unit tests | 31 checks, including the threshold boundaries and the published target-test lists | `factory/tests/`, `.github/workflows/` |
 
-**Caveat.** The Harbor and certificate results above were produced on the
-working copy. A fresh clone currently fails the 9 test-writing tasks (see
-section 3). The fix is planned (section 4, item A).
+On 3 December, fresh-clone Harbor runs verified all nine test-writing tasks.
+All nine reference submissions scored 1 and all nine empty submissions scored 0.
 
 ### 2.5 Red team: the factory attacks its own graders
 
@@ -127,7 +128,11 @@ section 3). The fix is planned (section 4, item A).
 | | Cheating attempts that earned reward 1 |
 |---|---|
 | Before hardening (sample of 7 graders) | **11 of 25**; every sampled grader could be fooled |
-| After hardening (all 50 tasks) | **0 of 175** |
+| After hardening, previous release | **0 of 175** |
+| Current release, 49 tasks with recorded evidence | **0 of 173** |
+
+The retired `Path::resolve` package accounted for two of the previous attempts.
+The new JsonCpp task has no recorded red-team result.
 
 The hardening is added to each grader at packaging time. Generation itself is
 unchanged.
@@ -156,18 +161,17 @@ stronger models more often.
 
 ---
 
-## 3. Known issues (verified 2 December 2026)
+## 3. Findings from the 2 December 2026 audit
 
 An external engineering audit reviewed commit `e55267d`. All three findings
 below were reproduced in a fresh, disposable clone. GitHub was not changed
 during the check.
 
-### 3.1 Test-writing tasks score 0 for a correct test from a fresh clone (serious)
+### 3.1 Missing reference folders in the audited test-writing tasks
 
 Each test-writing grader expects a folder `tests/variants/reference/` for the
-correct code. The folder is empty, and **Git does not store empty folders**, so
-it is missing from every published test-writing package. Earlier checks ran on
-the working copy, where the empty folder still existed, so they missed it.
+correct code. The audited release left it empty. Git omitted it from every
+published test-writing package, although it existed in the working copy.
 
 | Task (fresh clone) | Correct test | Empty submission | Note |
 |---|---:|---:|---|
@@ -175,19 +179,28 @@ the working copy, where the empty folder still existed, so they missed it.
 | `jsoncpp-test-ourreader-readarray-56d8e5` | 0 | 0 | 4/5 rejected |
 | `zod-test-convertschema-9cf3d2` | 0 | 0 | 3/3 rejected |
 
-Effect: from a fresh clone, 41 of 50 tasks pass Harbor. The 9 test-writing
-tasks fail until fix A.
+The fix in `afd05ab` added a tracked marker to every variant. All nine
+test-writing tasks then passed in fresh clones. The certificate now rejects
+empty task directories and missing test-writing reference folders.
 
-### 3.2 One "implement a function" task accepts a wrong answer
+### 3.2 The retired `Path::resolve` task accepted a wrong answer
 
-`jsoncpp-impl-path-resolve-087a97` has a single target test. An
-implementation that treats a stored `null` as missing still scores 1.
+`jsoncpp-impl-path-resolve-087a97` had a single target test. An
+implementation that treated a stored `null` as missing scored 1 in the audit.
 
 | Submission | Reward | `.present` / `.missing` / `.ordinary` |
 |---|---:|---|
 | starting stub | 0 | — |
 | reference | 1 | `null` / `"fallback"` / `"found"` |
 | stored `null` treated as missing | **1** | **`"fallback"`** / `"fallback"` / `"found"` |
+
+The generator now rejects this candidate as `too-few-target-tests` (1 of 3
+required). Its replacement, `jsoncpp-impl-builtstyledstreamwriter-writevalue-772740`,
+has 76 target tests and 264 regression tests. In a fresh clone it scored
+oracle 1 and no-op 0, and the generator rejected all 6 sampled wrong
+implementations. All eight reconstruction tasks have at least 5 target tests.
+Two JsonCpp runs reproduced all 48 files across 3 tasks. Click's 3 and Zod's
+2 task folders regenerated byte for byte.
 
 ### 3.3 Release checks can report success on failure
 
@@ -197,7 +210,9 @@ implementation that treats a stored `null` as missing still scores 1.
   generator's exit code and the requested task count. The 22 recorded
   comparisons are still valid, because all files are written before the
   crash. The checker itself is not a trustworthy gate.
-- `certify.py` always exits with code 0, even when a check fails.
+- `certify.py` exits with code 1 for an empty task directory or missing
+  test-writing reference folder. Other failed or unknown checks can still
+  produce a zero exit code.
 
 ### 3.4 Honest limitations (design level)
 
@@ -226,8 +241,8 @@ implementation that treats a stored `null` as missing still scores 1.
 
 | # | Item | Acceptance test | Status |
 |---|---|---|---|
-| A | Put a placeholder `.keep` in every grader variant folder; regenerate the 9 test-writing tasks; add a "no empty folders" check; run the Harbor check from a fresh clone | fresh clone: all 9 test-writing tasks score oracle 1 and no-op 0; `find tasks -type d -empty` finds nothing | waiting for approval |
-| B | "Implement a function" tasks need at least 3 target tests (rejects `Path::resolve`; the next candidate replaces it) | no reconstruction task has fewer than 3 target tests; the replacement passes Harbor and the red team | waiting for approval |
+| A | Preserve the reference folders in all 9 test-writing packages | All 9 fresh-clone Harbor runs scored oracle 1 and no-op 0. The task tree contained no empty directories. | Complete, `afd05ab` and `2b0fa3f` |
+| B | Require at least 3 target tests for function removal and replace `Path::resolve` | All 8 packages meet the minimum. The replacement passed fresh-clone Harbor and the JsonCpp batch repeated byte for byte. | Implemented. Replacement red-team result pending. |
 | C | Safe output-path printing in `generate.py`; `repro_check.py` fails on generator errors or a wrong count; `certify.py` exits 1 on failed or unknown checks | outside `--out` exits 0; an incomplete run makes repro exit non-zero; certify exits 1 on a failure and 0 on the release | waiting for approval |
 | D | Demo video (mandatory) | shows a task being generated, the starting code scoring 0, the reference scoring 1, a wrong answer scoring 0 and the red team | planned 4–5 Dec |
 | E | Deck in the organisers' template (mandatory) | template followed; validation matrix, red team before/after, honest limits and finals plan included | planned 6 Dec |
@@ -269,6 +284,8 @@ implementation that treats a stored `null` as missing still scores 1.
 | 1 Dec | `75454e1` | Test-writing tasks for zod and jsoncpp |
 | 1 Dec | `e55267d` | Red team and grader hardening; one-command pipeline; factory unit tests and CI |
 | 2 Dec | this file | External audit verified; project summary |
+| 3 Dec | `afd05ab`, `2b0fa3f` | Fixed and verified all 9 test-writing packages in fresh clones |
+| 4 Dec | `e0a6d73` and the updated batch | Added the target-test minimum and replaced `Path::resolve` |
 
 Before building, the team reviewed the K-Dense scientific-agent-skills
 repository and the hackathon brief. Challenge 01 was chosen, and the kickoff
