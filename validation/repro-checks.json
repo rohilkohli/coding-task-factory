@@ -3,132 +3,132 @@
     "identical": true,
     "files": 78,
     "tasks": 3,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "click:bug-injection:seed1": {
     "identical": true,
     "files": 78,
     "tasks": 3,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "click:function-removal:seed1": {
     "identical": true,
     "files": 78,
     "tasks": 3,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "click:multi-bug:2bugs:issue:seed1": {
     "identical": true,
     "files": 58,
     "tasks": 2,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "click:multi-bug:2bugs:seed1": {
     "identical": true,
     "files": 58,
     "tasks": 2,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "click:multi-bug:3bugs:issue:seed1": {
     "identical": true,
     "files": 30,
     "tasks": 1,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "click:multi-bug:3bugs:seed1": {
     "identical": true,
     "files": 30,
     "tasks": 1,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "click:test-writing:seed1": {
     "identical": true,
-    "files": 92,
+    "files": 115,
     "tasks": 3,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "jsoncpp:bug-injection:issue:seed1": {
     "identical": true,
     "files": 48,
     "tasks": 3,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "jsoncpp:bug-injection:seed1": {
     "identical": true,
     "files": 48,
     "tasks": 3,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "jsoncpp:function-removal:seed1": {
     "identical": true,
     "files": 48,
     "tasks": 3,
-    "checked": "2026-12-03"
+    "checked": "2026-12-04"
   },
   "jsoncpp:multi-bug:2bugs:issue:seed1": {
     "identical": true,
     "files": 38,
     "tasks": 2,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "jsoncpp:multi-bug:2bugs:seed1": {
     "identical": true,
     "files": 38,
     "tasks": 2,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "jsoncpp:multi-bug:3bugs:issue:seed1": {
     "identical": true,
     "files": 20,
     "tasks": 1,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "jsoncpp:multi-bug:3bugs:seed1": {
     "identical": true,
     "files": 20,
     "tasks": 1,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "jsoncpp:test-writing:seed1": {
     "identical": true,
-    "files": 57,
+    "files": 75,
     "tasks": 3,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "zod:bug-injection:issue:seed1": {
     "identical": true,
     "files": 34,
     "tasks": 2,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "zod:bug-injection:seed1": {
     "identical": true,
     "files": 34,
     "tasks": 2,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "zod:function-removal:seed1": {
     "identical": true,
     "files": 34,
     "tasks": 2,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "zod:multi-bug:2bugs:issue:seed1": {
     "identical": true,
     "files": 20,
     "tasks": 1,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "zod:multi-bug:2bugs:seed1": {
     "identical": true,
     "files": 20,
     "tasks": 1,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   },
   "zod:test-writing:seed1": {
     "identical": true,
-    "files": 61,
+    "files": 77,
     "tasks": 3,
-    "checked": "2026-12-01"
+    "checked": "2026-12-04"
   }
 }

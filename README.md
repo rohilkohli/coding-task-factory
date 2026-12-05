@@ -166,8 +166,11 @@ For example, on a 3-defect task, fixing only one defect gives
 **Rigor certificate.** `factory/certify.py` writes `RIGOR.md`, which checks
 every task for rigor (construction), reliability (evaluation) and
 reproducibility (release) from evidence on disk. It also includes a
-contamination disclosure. Of 50 tasks, 49 pass every applicable check.
-The outstanding check is the red-team result for `BuiltStyledStreamWriter::writeValue`.
+contamination disclosure. The command exits 1 if any check fails or has an
+unknown result. With the hand-made Harbor trials in `jobs/` and the vendored
+TypeScript compiler available, 49 of 50 tasks pass every applicable check.
+The current release exits 1 for the missing red-team result for
+`BuiltStyledStreamWriter::writeValue`.
 
 **Validation matrix.** `validation/MATRIX.md` shows, for every task, the three
 states the challenge asks for: the original code passes the target tests, the
@@ -194,8 +197,9 @@ size (see `docs/improvements-research.md`). Points are given for:
 A score of 0 or less is *easy*, 1–2 is *medium* and 3 or more is *hard*. Real
 agent runs will calibrate it later.
 
-Selection is seeded and spreads candidates across files. The same seed gives
-byte-identical tasks (`factory/repro_check.py`). `factory/harbor_check.py`
+Selection is seeded and spreads candidates across files. For a batch to pass
+`factory/repro_check.py`, both generator runs must exit 0, produce the
+requested number of task folders and match byte for byte. `factory/harbor_check.py`
 runs Harbor's oracle and no-op agents over a generated set, and
 `factory/report.py` writes the funnel and diversity report.
 
