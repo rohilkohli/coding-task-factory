@@ -160,9 +160,10 @@ stronger models more often.
   evidence on disk. It includes a contamination disclosure.
 - `factory/solution_diff.py`, `factory/harbor_check.py`,
   `factory/repro_check.py`, `factory/report.py`.
-- `README.md` has an "at a glance" section and a five-minute check.
+- `README.md` is a plain-language overview with a five-minute check;
+  `docs/technical-guide.md` has the full technical detail.
 - `docs/` holds research briefs (three rounds, using the scientific-agent-skills
-  paper-lookup workflow) with provenance logs.
+  paper-lookup workflow).
 
 ---
 
@@ -317,11 +318,10 @@ python3 factory/redteam.py tasks/generated/click/click-bug-usageerror-show-eecb2
 python3 factory/pipeline.py --repo click               # the whole factory for one repository
 ```
 
-The key files are `README.md` (overview), `tasks/generated/REPORT.md` (funnel
+The key files are `README.md` (overview), `docs/technical-guide.md` (full detail), `tasks/generated/REPORT.md` (funnel
 and diversity), `validation/MATRIX.md` (per-task validation), `RIGOR.md`
 (certificate, red team and contamination disclosure) and
 `validation/redteam.json` / `validation/redteam-before.json` (red-team runs).
-The full working conversation is in `transcript/chat-transcript.md`.
 
 ---
 

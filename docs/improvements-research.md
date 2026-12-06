@@ -2,7 +2,7 @@
 
 **Goal:** find evidence-backed improvements for weak spots that the first generator batch exposed (73 candidates, 16 accepted).
 **Method:** K-Dense *Scientific Agent Skills* `paper-lookup` (OpenAlex), 12 targeted queries, publications from 2023 onward, top 40 by relevance each. That gave 456 new records; 36 were screened in. Claims are taken from abstracts.
-**Search date:** 2026-11-26. Query log: `docs/research-sources/round2_provenance.log`.
+**Search date:** 2026-11-26.
 
 ## Our weak spots → what the literature says → what to build
 

@@ -2,7 +2,7 @@
 
 **Goal:** look beyond fixing weaknesses for directions that would set the factory apart: new task types, stronger grading, requirements, interaction, richer scoring and smarter evaluation.
 **Method:** K-Dense *Scientific Agent Skills* `paper-lookup` (OpenAlex), 12 queries, publications from 2023 onward, top 40 by relevance each. That gave 448 new records (after removing rounds 1–2); 34 were screened in. Claims are taken from abstracts.
-**Search date:** 2026-11-27. Query log: `docs/research-sources/round3_provenance.log`.
+**Search date:** 2026-11-27.
 
 ## What the factory already has that most benchmarks lack
 
