@@ -24,6 +24,17 @@ has 50 tasks, regenerates byte for byte from the same seed (22 of 22 batches),
 and passes a 16-check rigor certificate. It needs no LLM to generate or
 validate tasks.
 
+## Problem and who it helps (if the form has a field for it)
+
+AI coding agents are trained and tested on coding tasks. Today experts write
+these by hand, public tasks leak into training data, and agents learn to cheat
+weak graders. The factory makes real, verified, cheat-resistant tasks
+automatically. It helps AI labs, AI training-data companies, enterprises
+choosing AI coding tools (banking, telecom, manufacturing, healthcare IT,
+government), AI coding-tool makers and software-quality teams; education and
+hiring is a next step. Deck slides 3 to 5 break this down sector by sector,
+marking what is proven and what is a next step.
+
 ## Technologies used
 
 Python, TypeScript / Node.js, C++17, Docker (offline, digest-pinned builds),
@@ -43,8 +54,9 @@ Harbor task framework, pytest, vitest, the TypeScript compiler API, Python
 - **Repository:** source code, the 50 task packages, validation evidence
   (`validation/MATRIX.md`, `RIGOR.md`) and a one-command pipeline
   (`factory/pipeline.py`).
-- **Video:** a 3-minute walkthrough with on-screen captions. It covers generating tasks, a real bug
+- **Video:** a 4-minute walkthrough with on-screen captions. It covers the problem, the sectors it
+  helps, generating tasks, a real bug
   report, Harbor scoring (reference 1, untouched 0), the red team and the
   validation evidence.
-- **Deck:** the idea, how it works, the architecture, the results and its
+- **Deck:** the idea, the problem, who it helps sector by sector, how it works, the architecture, the results and its
   honest limits, in the organisers' template.
