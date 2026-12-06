@@ -260,7 +260,7 @@ was recorded on 6 Dec (2 of 2 attempts scored 0), and certification now passes
 | C | Make generation, repeatability and certification report their actual outcomes | External output exited 0. A batch that produced 0 of 1 requested tasks exited 1 in the repeatability check. All 22 published batches reproduced. | Complete. Certification passes on the current release: 50/50 tasks, exit code 0. |
 | D | Demo video (mandatory) | shows a task being generated, the starting code scoring 0, the reference scoring 1, a wrong answer scoring 0 and the red team | Complete: https://youtu.be/BQDplBgXFk0 (3 min 44 s). Shows generation, the do-nothing agent scoring 0, the reference scoring 1 and the red team; wrong-answer rejection is shown in the generation log and the validation matrix. |
 | E | Deck in the organisers' template (mandatory) | template followed; validation matrix, red team before/after, honest limits and finals plan included | Complete: 14 slides, including the problem and a sector-by-sector breakdown. |
-| F | Submit: public repository link, video link, deck, prototype brief | submitted before 6 Dec, 11:59 PM IST | Ready: links and text in `submission/SUBMISSION_FORM.md`. |
+| F | Submit: public repository link, video link, deck, prototype brief | submitted before 6 Dec, 11:59 PM IST | Complete: submitted on 6 Dec. |
 
 ### Valuable if time allows
 
