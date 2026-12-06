@@ -1,6 +1,6 @@
 # Coding Task Factory: project summary
 
-Status as of **5 December 2026**.
+Status as of **6 December 2026**.
 Innodata AI Hackathon 2026, Track 1, Challenge 01 "Coding Task Factory".
 Prototype submission closes **6 December 2026, 11:59 PM IST**.
 
@@ -66,7 +66,7 @@ candidate task it:
 | Kind | What the solver must do |
 |---|---|
 | Bug fix (`bug-injection`) | find and fix an injected regression; the failing tests are listed |
-| Implement a function (`function-removal`) | rebuild a function whose body was removed, from its signature and docs |
+| Implement a function (`function-removal`) | rebuild a missing function using its signature, a concrete example and an edge case taken from upstream tests |
 | Multi-bug fix (`multi-bug`) | fix 2 to 3 independent bugs; every partial fix scores 0 (per-defect partial credit is also reported) |
 | Write a test (`test-writing`) | write a regression test that fails on the bug, passes on the fix and rejects at least 75% of hidden wrong implementations |
 | Fix from a bug report (`--issue`) | the instruction is a user-style bug report (reproduction, what happens, what was expected) built from real failure output; the failing tests are removed from the solver's copy |
@@ -109,7 +109,7 @@ validation, and jsoncpp special floats.
 | Same seed gives byte-identical tasks | 22/22 batches | `validation/repro-checks.json` |
 | Rigor certificate (16 checks across rigor, reliability and reproducibility) | 49/50 pass every applicable check. The replacement has one unknown red-team result. | `RIGOR.md` |
 | `harbor lint` | clean | `RIGOR.md` |
-| Factory unit tests | 42 checks, including release exit codes, task counts and report paths | `factory/tests/`, `.github/workflows/` |
+| Factory unit tests | 48 checks, including release exit codes, task counts and examples derived from target tests | `factory/tests/`, `.github/workflows/` |
 
 On 3 December, fresh-clone Harbor runs verified all nine test-writing tasks.
 All nine reference submissions scored 1 and all nine empty submissions scored 0.
@@ -226,8 +226,8 @@ returned 0 on release `2b0fa3f`, where all 50 tasks had passing results.
   or deleted statements, which are less varied than real-world bugs.
 - **Few new-feature tasks.** Only the 3 hand-made tasks are true new
   features. "Implement a function" asks for code that already exists upstream,
-  which models may have memorised. 5 of the 8 reconstruction prompts give only
-  a signature, no description.
+  which models may have memorised. All 8 reconstruction prompts now give
+  an example and an edge case drawn from the tests that fail on the stub.
 - **Difficulty has not been measured on a real AI agent.** The labels are
   static estimates.
 - **The sandbox can reach the internet.** Harbor's local Docker provider
@@ -256,8 +256,6 @@ returned 0 on release `2b0fa3f`, where all 50 tasks had passing results.
 
 ### Valuable if time allows
 
-- Feature-style instructions for reconstruction tasks: a real input, the
-  expected output and an edge case, written from the upstream tests.
 - Independent behavioural checks for generated features (start with the three
   `Path::resolve` lookups).
 - A clean-checkout demo job in CI: one generated requirement, starter 0,

@@ -6,6 +6,11 @@ Current signature and documentation:
 bool OurReader::readCppStyleComment() { ... }
 ```
 
+## Expected behaviour
+
+- **Example.** With `failIfExtra` enabled, parsing ` true //comment1\n//comment2\r//comment3\r\n` must succeed with the boolean value `true`.
+- **Edge case.** With `failIfExtra` enabled, parsing ` true //com\rment` must fail with `* Line 2, Column 1\n  Extra non-whitespace after JSON value.\n`.
+
 The project's test suite exercises this code. These tests currently fail:
 
 - `data/legacy_test_basic_08.json [BuiltStyledStreamWriter]`

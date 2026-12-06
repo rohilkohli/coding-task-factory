@@ -22,6 +22,11 @@ def group(
         """
 ```
 
+## Expected behaviour
+
+- **Example.** After `@grp.group` registers `grp2`, invoking `grp2 cmd2` from `grp` prints `grp1\ngrp2\ncmd2\n`.
+- **Edge case.** When `CustomGroup` sets `group_class` to `type`, its `group()` decorator creates a subgroup of type `CustomGroup`.
+
 The project's test suite exercises this code. These tests currently fail:
 
 - `tests.test_arguments::test_nested_subcommand_help`

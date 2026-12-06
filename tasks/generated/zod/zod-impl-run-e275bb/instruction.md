@@ -6,6 +6,11 @@ Current signature and documentation:
 function run(s: AnyZod): AnyZod { ... }
 ```
 
+## Expected behaviour
+
+- **Example.** Visit the object schema `{ a: z.string(), b: z.number() }` with a handler that replaces number schemas with string schemas. Parsing `{ a: "x", b: "y" }` with the result must return `{ a: "x", b: "y" }`.
+- **Edge case.** When `{ x: inner, y: inner }` shares one `{ a: z.string() }` schema between two fields, a visit must call the callback 3 times in total.
+
 The project's test suite exercises this code. These tests currently fail:
 
 - `src/v4/classic/tests/deep-partial.test.ts > deepPartial 3-level deep nesting`

@@ -9,6 +9,11 @@ def get_short_help_str(self, limit: int = 45) -> str:
         """
 ```
 
+## Expected behaviour
+
+- **Example.** For command help `Summary line without period\n\nHere is a sentence. And here too.`, the group help listing shows `Summary line without period` as the summary.
+- **Edge case.** With help `sub help`, deprecation reason `REASON`, and an uppercase translation of the label, the listing shows `sub help (DEPRECATED: REASON)`.
+
 The project's test suite exercises this code. These tests currently fail:
 
 - `tests.test_basic::test_basic_group`

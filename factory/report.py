@@ -20,6 +20,7 @@ GEN = ROOT / "tasks" / "generated"
 REASONS = {
     "undetected": "no test notices the change",
     "too-few-target-tests": "too few stable tests fail when the function body is removed",
+    "no-behaviour-examples": "target tests did not yield a concrete example and edge case for the missing function",
     "too-broad": "change breaks too much of the suite",
     "build-failure": "code no longer builds/loads",
     "hangs": "run exceeded the time limit (hang or extreme slowdown)",

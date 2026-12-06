@@ -6,6 +6,11 @@ Current signature and documentation:
 void BuiltStyledStreamWriter::writeValue(Value const& value) { ... }
 ```
 
+## Expected behaviour
+
+- **Example.** In an object with a null in `emptyValue` and the text `"null"` in `null`, emit the JSON token `null` for the first field and the quoted string `"null"` for the second.
+- **Edge case.** A 3-byte string containing `hi` followed by a NUL byte must be written as `"hi\u0000"`.
+
 The project's test suite exercises this code. These tests currently fail:
 
 - `data/legacy_test_array_01.json [BuiltStyledStreamWriter]`

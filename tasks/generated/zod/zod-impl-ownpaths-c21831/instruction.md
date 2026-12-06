@@ -7,6 +7,11 @@ Current signature and documentation:
 export function ownPaths(issues: errors.$ZodRawIssue[], start: number): void { ... }
 ```
 
+## Expected behaviour
+
+- **Example.** When parsing `{ a: "v" }`, a field that reports path `["k"]` must produce an issue at `["a", "k"]`.
+- **Edge case.** Reusing the same path for 2 parses must give `["a", "k"]` each time and leave the caller's path at `["k"]`.
+
 The project's test suite exercises this code. These tests currently fail:
 
 - `src/v4/classic/tests/codec-examples.test.ts > codec transform error handling`

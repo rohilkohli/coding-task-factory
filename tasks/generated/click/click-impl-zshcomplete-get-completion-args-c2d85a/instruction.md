@@ -6,6 +6,11 @@ Current signature and documentation:
 def get_completion_args(self) -> tuple[list[str], str]:
 ```
 
+## Expected behaviour
+
+- **Example.** For zsh completion with commands `a`, `b` (help `bee`), set `COMP_WORDS` to `"a b"` and `COMP_CWORD` to `1`. The completion output is `plain\nb\nbee\n`.
+- **Edge case.** For zsh completion with commands `a`, `b` (help `bee`), set `COMP_WORDS` to `""` and `COMP_CWORD` to `0`. The completion output is `plain\na\n_\nplain\nb\nbee\n`.
+
 The project's test suite exercises this code. These tests currently fail:
 
 - `tests.test_shell_completion::test_full_complete[zsh-env2-plain\na\n_\nplain\nb\nbee\n]`

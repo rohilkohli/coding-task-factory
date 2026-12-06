@@ -89,6 +89,9 @@ Every candidate passes the same gates as the hand-made tasks before it is kept:
    implement-a-function task, at least **3 distinct tests** must pass in both
    reference runs and fail on the stub. `--min-target-tests` sets this minimum.
    The generation report records `too-few-target-tests` when a candidate falls short.
+   Its instruction gives a concrete input, the expected result and an edge
+   case from those tests. If the factory cannot extract both examples, it
+   records `no-behaviour-examples` and tries the next candidate.
 3. **Adversarial strength.** Up to six plausible wrong fixes are graded on top
    of the reference: an operator mutation, a **statement deletion** (the
    pseudo-testedness operator from the mutation-testing literature, which

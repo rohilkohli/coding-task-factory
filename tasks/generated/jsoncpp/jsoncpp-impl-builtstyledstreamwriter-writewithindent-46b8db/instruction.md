@@ -6,6 +6,11 @@ Current signature and documentation:
 void BuiltStyledStreamWriter::writeWithIndent(String const& value) { ... }
 ```
 
+## Expected behaviour
+
+- **Example.** Writing `{"hello":"world"}` with indentation `"\t"` must emit `{\n\t"hello" : "world"\n}`.
+- **Edge case.** Writing `{"hello":"world"}` with an empty indentation string must emit `{"hello":"world"}`.
+
 The project's test suite exercises this code. These tests currently fail:
 
 - `data/legacy_test_array_02.json [BuiltStyledStreamWriter]`

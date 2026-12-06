@@ -70,6 +70,7 @@ from codeops import (Function, Site, cpp_header_doc, drop_functions, find_functi
                      removal_stub, test_function, test_module_path)
 from common import SOLUTION_DIFF_HEADER, _open_archive, file_diff, harden_verifier  # noqa: E402
 from issue import Reporter, build as build_issue  # noqa: E402
+import behaviour  # noqa: E402
 import testwriting  # noqa: E402
 from repos import REPOS, RepoConfig  # noqa: E402
 
@@ -276,6 +277,7 @@ class Candidate:
     description: str
     injected: list[tuple[Site, str]] = field(default_factory=list)  # (site, replacement) for bug kinds
     parts: list["Candidate"] = field(default_factory=list)  # components of a multi-bug task
+    examples: tuple[behaviour.Case, behaviour.Case] | None = None
 
     @property
     def files(self) -> list[str]:
@@ -543,6 +545,13 @@ def instruction(cfg: RepoConfig, cand: Candidate, f2p: list[str], texts: dict[st
             f"{cfg.test_hint}\n"
         )
     fn = cand.functions[0]
+    pair = cand.examples
+    if pair is None:
+        reporter = Reporter(cfg, upstream_tree(cfg), CACHE / "zod" / "node_modules" / "typescript")
+        pair = behaviour.examples(reporter, fn.name, f2p)
+    if pair is None:
+        raise ValueError(f"{cand.id} has no example and edge case supported by its target tests")
+    example, edge = pair
     upstream_text = texts[fn.file]
     lang = {"python": "python", "typescript": "ts", "cpp": "cpp"}[cfg.language]
     signature = upstream_text[fn.start:fn.body_start].rstrip()
@@ -558,6 +567,7 @@ def instruction(cfg: RepoConfig, cand: Candidate, f2p: list[str], texts: dict[st
         "removed. Its body is now a stub that fails with \"not implemented\". Re-implement it so it behaves "
         f"the way the rest of the codebase and its documentation expect.\n\nCurrent signature and "
         f"documentation:\n\n```{lang}\n{signature}\n```\n\n"
+        f"## Expected behaviour\n\n- **Example.** {example.text}\n- **Edge case.** {edge.text}\n\n"
         f"The project's test suite exercises this code. These tests currently fail:\n\n{failing}\n\n"
         "Make them pass without modifying any tests, and keep the rest of the test suite passing.\n\n"
         f"{cfg.test_hint}\n"
@@ -1037,6 +1047,10 @@ def main() -> int:
             return {**rec, "status": "rejected", "reason": "masked-bugs"}
         if rate < args.min_kill_rate:
             return {**rec, "status": "rejected", "reason": "weak-tests"}
+        if cand.strategy == "function-removal":
+            cand.examples = behaviour.examples(reporter, cand.functions[0].name, f2p)
+            if cand.examples is None:
+                return {**rec, "status": "rejected", "reason": "no-behaviour-examples"}
         info = None
         if args.issue and label != "single":
             logs = grader_logs(cfg, image, upstream, new_files, edits_key("evidence", new_files), run_timeout)
