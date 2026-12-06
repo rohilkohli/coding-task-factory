@@ -168,7 +168,7 @@ stronger models more often.
 
 ## 3. Findings from the 2 December 2026 audit
 
-An external engineering audit reviewed commit `e55267d`. All three findings
+An independent engineering audit by OpenAI Codex reviewed commit `e55267d`. All three findings
 below were reproduced in a fresh, disposable clone. GitHub was not changed
 during the check.
 
@@ -221,9 +221,11 @@ Two JsonCpp runs reproduced all 48 files across 3 tasks. Click's 3 and Zod's
 The generator now prints an absolute report path for output outside the project.
 Repeatability checks both generator exit codes and counts task folders containing
 `task.toml` in each run. Certification writes the per-task reports and exits 1
-for any failed or unknown check. On the current release it names the missing
-red-team result for `BuiltStyledStreamWriter::writeValue`. The same checker
-returned 0 on release `2b0fa3f`, where all 50 tasks had passing results.
+for any failed or unknown check. It returned 0 on release `2b0fa3f`, where all
+50 tasks had passing results. After the JsonCpp replacement it named the
+missing red-team result for `BuiltStyledStreamWriter::writeValue`. That result
+was recorded on 6 Dec (2 of 2 attempts scored 0), and certification now passes
+50/50 with exit code 0.
 
 ### 3.4 Honest limitations (design level)
 

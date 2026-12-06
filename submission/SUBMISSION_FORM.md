@@ -21,8 +21,9 @@ again in Harbor, while plausible wrong answers and partial fixes are rejected.
 A built-in red team attacks every grader with generic cheating tricks. Before
 hardening, 11 of 25 tricks worked; after hardening, 0 of 175 do. The release
 has 50 tasks, regenerates byte for byte from the same seed (22 of 22 batches),
-and passes a 16-check rigor certificate. It needs no LLM to generate or
-validate tasks.
+and passes a 16-check rigor certificate. By design, it needs no LLM to
+generate or validate tasks. An independent AI audit by OpenAI Codex found
+three issues; all are fixed and re-verified.
 
 ## Problem and who it helps (if the form has a field for it)
 
@@ -37,9 +38,60 @@ marking what is proven and what is a next step.
 
 ## Technologies used
 
-Python, TypeScript / Node.js, C++17, Docker (offline, digest-pinned builds),
-Harbor task framework, pytest, vitest, the TypeScript compiler API, Python
-`ast`, GitHub Actions.
+Copy the text inside the box:
+
+```text
+TECHNOLOGY STACK
+
+• Core language
+  Python 3 — the whole factory: generation, validation, packaging and reporting
+
+• Target codebases (3 languages)
+  Python (click) · TypeScript / Node.js (zod) · C++17 (jsoncpp)
+
+• Code understanding
+  Python ast + tokenize · TypeScript Compiler API · custom C++ lexer with brace matching
+
+• Execution & isolation
+  Docker — offline builds, base images pinned by digest, separate grader sandbox
+
+• Task format & evaluation
+  Harbor task framework — oracle and no-op agents, harbor lint
+
+• Testing
+  pytest · vitest · jsoncpp's own test harness
+
+• Quality & automation
+  Built-in red team (cheat detection) · 16-check rigor certificate · GitHub Actions CI (48 unit tests)
+
+• Reproducibility
+  Git-pinned source commits · seeded generation (same seed = byte-identical tasks)
+
+• AI: LLM-free by design, not by limitation
+  Generation and validation are deterministic, so every task is repeatable, auditable and free
+  to run, and private code never leaves the machine. AI can propose, our gates decide: in the
+  finals, an LLM suggests richer bugs and feature tasks, and the same gates decide whether
+  they ship.
+
+• Independent AI audit: OpenAI Codex
+  Re-ran our generators and graders on fresh copies and found 3 real issues: a correct test
+  scoring 0 on a clean checkout, a C++ task accepting a wrong answer, and release checks
+  passing on incomplete evidence. All 3 are fixed and re-verified (PROJECT_SUMMARY.md, section 3).
+```
+
+Short version, if the field is small:
+
+```text
+Python 3 · TypeScript/Node.js · C++17 · Docker (offline, digest-pinned) · Harbor · pytest · vitest · Python ast · TypeScript Compiler API · GitHub Actions · LLM-free by design · independently audited by OpenAI Codex
+```
+
+## Use of AI tools (if the form asks)
+
+The factory needs no LLM to generate or validate tasks. OpenAI Codex
+independently audited the repository: it re-ran generators and graders on
+fresh copies, and the three issues it found are fixed. AI coding assistants
+were also used during development; every result in the repository is backed
+by recorded test runs.
 
 ## Links
 
