@@ -106,7 +106,7 @@ by recorded test runs.
 - **Repository:** source code, the 50 task packages, validation evidence
   (`validation/MATRIX.md`, `RIGOR.md`) and a one-command pipeline
   (`factory/pipeline.py`).
-- **Video:** a 4-minute walkthrough with on-screen captions. It covers the problem, the sectors it
+- **Video:** a 3 min 44 s walkthrough with voice-over and subtitles. It covers the problem, the sectors it
   helps, generating tasks, a real bug
   report, Harbor scoring (reference 1, untouched 0), the red team and the
   validation evidence.
