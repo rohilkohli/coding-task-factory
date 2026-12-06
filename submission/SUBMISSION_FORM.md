@@ -43,7 +43,7 @@ Harbor task framework, pytest, vitest, the TypeScript compiler API, Python
 - **Repository:** source code, the 50 task packages, validation evidence
   (`validation/MATRIX.md`, `RIGOR.md`) and a one-command pipeline
   (`factory/pipeline.py`).
-- **Video:** a 3.5-minute walkthrough. It covers generating tasks, a real bug
+- **Video:** a 3-minute walkthrough with on-screen captions. It covers generating tasks, a real bug
   report, Harbor scoring (reference 1, untouched 0), the red team and the
   validation evidence.
 - **Deck:** the idea, how it works, the architecture, the results and its
