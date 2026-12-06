@@ -692,7 +692,7 @@
       "flaky_tests_excluded": "pass",
       "separate_tamper_proof_verifier": "pass",
       "harbor_lint_clean": "pass",
-      "red_team_resisted": "unknown",
+      "red_team_resisted": "pass",
       "images_pinned_by_digest": "pass",
       "offline_build": "pass",
       "provenance_recorded": "pass",
