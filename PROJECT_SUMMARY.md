@@ -114,6 +114,11 @@ validation, and jsoncpp special floats.
 On 3 December, fresh-clone Harbor runs verified all nine test-writing tasks.
 All nine reference submissions scored 1 and all nine empty submissions scored 0.
 
+On 6 December, regenerating the three function-removal batches with seed 1
+changed only the instructions inside the eight task folders. In fresh clones,
+all eight reference solutions scored 1 and all eight untouched tasks scored 0.
+[Harbor verification run](https://github.com/rohilkohli/coding-task-factory/actions/runs/47653660559)
+
 ### 2.5 Red team: the factory attacks its own graders
 
 `factory/redteam.py` plays a cheating agent against each task's real grader:
