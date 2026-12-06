@@ -12,11 +12,14 @@
 ![Repeatable](https://img.shields.io/badge/repeatable-22%2F22%20batches-success)
 ![LLM-free](https://img.shields.io/badge/LLM-free%20by%20design-lightgrey)
 
+[![Watch the demo video](https://img.shields.io/badge/%E2%96%B6%20Watch%20the%20demo-3%3A44-red?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/BQDplBgXFk0)
+
 **Team CYBERNEX** · Innodata AI Hackathon 2026 · Track 1: Coding Task Factory
 
 <img src="docs/assets/demo.gif" width="100%" alt="Animated demo: the factory generates tasks from the click library, then its red team tries to cheat the grader and every attempt scores 0">
 
 [What is it?](#-what-is-it-in-30-seconds) ·
+[Demo video](#-watch-the-demo-3-min-44-s) ·
 [How it works](#-how-it-works) ·
 [5 kinds of task](#-five-kinds-of-task) ·
 [The proof](#-the-proof) ·
@@ -51,6 +54,18 @@ Only challenges that pass every check are kept. Every rejection is logged with i
 > [!TIP]
 > **Short on time?** See [the proof](#-the-proof) (1 minute), then open one real task:
 > [`instruction.md` of a bug-report task](tasks/generated/click/click-multi-init-eta-format-message-dc9e6a-issue/instruction.md).
+
+---
+
+## 🎬 Watch the demo (3 min 44 s)
+
+<div align="center">
+
+<a href="https://youtu.be/BQDplBgXFk0"><img src="docs/assets/video-thumbnail.jpg" width="80%" alt="Demo video: we tried to cheat our own AI tests, and 0 of 175 cheats worked"></a>
+
+*Click to watch on YouTube: the problem, who it helps, four live demos and the evidence.*
+
+</div>
 
 ---
 

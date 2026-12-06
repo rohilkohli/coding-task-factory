@@ -258,9 +258,9 @@ was recorded on 6 Dec (2 of 2 attempts scored 0), and certification now passes
 | A | Preserve the reference folders in all 9 test-writing packages | All 9 fresh-clone Harbor runs scored oracle 1 and no-op 0. The task tree contained no empty directories. | Complete, `afd05ab` and `2b0fa3f` |
 | B | Require at least 3 target tests for function removal and replace `Path::resolve` | All 8 packages meet the minimum. The replacement passed fresh-clone Harbor and the JsonCpp batch repeated byte for byte. | Complete. Replacement red-team result recorded on 6 Dec: 2/2 attempts scored 0. |
 | C | Make generation, repeatability and certification report their actual outcomes | External output exited 0. A batch that produced 0 of 1 requested tasks exited 1 in the repeatability check. All 22 published batches reproduced. | Complete. Certification passes on the current release: 50/50 tasks, exit code 0. |
-| D | Demo video (mandatory) | shows a task being generated, the starting code scoring 0, the reference scoring 1, a wrong answer scoring 0 and the red team | planned 4–5 Dec |
-| E | Deck in the organisers' template (mandatory) | template followed; validation matrix, red team before/after, honest limits and finals plan included | planned 6 Dec |
-| F | Submit: public repository link, video link, deck, prototype brief | submitted before 6 Dec, 11:59 PM IST | planned |
+| D | Demo video (mandatory) | shows a task being generated, the starting code scoring 0, the reference scoring 1, a wrong answer scoring 0 and the red team | Complete: https://youtu.be/BQDplBgXFk0 (3 min 44 s). Shows generation, the do-nothing agent scoring 0, the reference scoring 1 and the red team; wrong-answer rejection is shown in the generation log and the validation matrix. |
+| E | Deck in the organisers' template (mandatory) | template followed; validation matrix, red team before/after, honest limits and finals plan included | Complete: 14 slides, including the problem and a sector-by-sector breakdown. |
+| F | Submit: public repository link, video link, deck, prototype brief | submitted before 6 Dec, 11:59 PM IST | Ready: links and text in `submission/SUBMISSION_FORM.md`. |
 
 ### Valuable if time allows
 

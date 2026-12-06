@@ -98,7 +98,7 @@ by recorded test runs.
 | Field | Value |
 |---|---|
 | GitHub repository (public) | https://github.com/rohilkohli/coding-task-factory |
-| Demo video | *(paste the YouTube or Drive link after uploading)* |
+| Demo video | https://youtu.be/BQDplBgXFk0 |
 | Deck | *(upload `Coding-Task-Factory-Deck.pptx`, made from the organisers' template)* |
 
 ## Short descriptions, if the form asks for them
