@@ -2,6 +2,22 @@
 
 Copy these into the hackathon submission form.
 
+## Form-ready versions (the form allows at most 1024 characters per box)
+
+**Prototype Brief** (954 characters):
+
+```text
+Coding Task Factory is a reusable pipeline that turns a real codebase into validated coding tasks for AI agents, in Harbor format. One factory works on all three required repositories: click (Python), zod (TypeScript) and jsoncpp (C++). It makes five kinds of task: fix a bug, fix a bug from a user-style bug report built from real failure output, fix several bugs at once, rebuild a function, and write a rigorous regression test. Every task is proven: the original code passes, the code given to the solver fails, the reference solution passes again in Harbor, and plausible wrong answers and partial fixes are rejected. A built-in red team attacks every grader with cheating tricks: 11 of 25 worked before hardening, 0 of 175 after. The release has 50 tasks, rebuilds byte for byte from the same seed (22 of 22 batches) and passes a 16-check rigor certificate. LLM-free by design, and independently audited by OpenAI Codex (3 issues found, all fixed).
+```
+
+**Technology Stack being used** (884 characters):
+
+```text
+Core: Python 3 (the whole factory: generation, validation, packaging, reporting). Target codebases: Python (click), TypeScript / Node.js (zod), C++17 (jsoncpp). Code understanding: Python ast and tokenize, the TypeScript Compiler API, a custom C++ lexer with brace matching. Execution and isolation: Docker with offline builds, base images pinned by digest, and a separate grader sandbox. Task format and evaluation: Harbor task framework (oracle and no-op agents, harbor lint). Testing: pytest, vitest and jsoncpp's own test harness. Quality and automation: a built-in red team for cheat detection, a 16-check rigor certificate, GitHub Actions CI (48 unit tests). Reproducibility: Git-pinned source commits and seeded generation (same seed = byte-identical tasks). AI: LLM-free by design, so every task is repeatable, auditable and free to run; independently audited by OpenAI Codex.
+```
+
+The longer versions below are for reference.
+
 ## Challenge
 
 Track 1: Coding Task Factory
