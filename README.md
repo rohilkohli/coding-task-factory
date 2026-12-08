@@ -12,6 +12,7 @@
 ![Repeatable](https://img.shields.io/badge/repeatable-22%2F22%20batches-success)
 ![LLM-free](https://img.shields.io/badge/LLM-free%20by%20design-lightgrey)
 
+[![Live prototype](https://img.shields.io/badge/%F0%9F%8C%90%20Live%20prototype-try%20it%20in%20your%20browser-4f46e5?style=for-the-badge)](https://rohilkohli.github.io/coding-task-factory/)
 [![Watch the demo video](https://img.shields.io/badge/%E2%96%B6%20Watch%20the%20demo-3%3A44-red?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/BQDplBgXFk0)
 
 **Team CYBERNEX** · Innodata AI Hackathon 2026 · Track 1: Coding Task Factory
@@ -231,6 +232,8 @@ Full report: [`tasks/generated/REPORT.md`](tasks/generated/REPORT.md).
 
 ## 🚀 Try it yourself
 
+**No install:** open the **[live prototype](https://rohilkohli.github.io/coding-task-factory/)**. Pick a click task, press *Run grader* on the broken code (reward 0), fill in the reference solution and run again (reward 1), or write your own fix. The task's real pytest suite runs inside your browser (Python compiled to WebAssembly). The site also lets you browse all 50 tasks with their validation records, red-team results and reference solutions. Its source is in [`site/`](site/).
+
 > [!TIP]
 > These quick checks need only Python 3, pytest and git, and take seconds. Harbor and Docker are needed for the full runs.
 
@@ -367,6 +370,7 @@ agent changes nothing.
 | [`validation/MATRIX.md`](validation/MATRIX.md) | per-task proof: original passes, given code fails, reference passes |
 | [`tasks/generated/REPORT.md`](tasks/generated/REPORT.md) | the generation funnel and diversity |
 | [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md) | status, audit findings and their fixes |
+| [`site/`](site/) | the live prototype website ([open it](https://rohilkohli.github.io/coding-task-factory/)) |
 | [`docs/`](docs/) | the research behind the design |
 
 <div align="center">

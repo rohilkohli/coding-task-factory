@@ -1,0 +1,126 @@
+{
+ "tasks": 50,
+ "by_repo": {
+  "click": 19,
+  "jsoncpp": 19,
+  "zod": 12
+ },
+ "by_kind": {
+  "feature": 3,
+  "bug": 8,
+  "issue": 15,
+  "multi": 7,
+  "impl": 8,
+  "test": 9
+ },
+ "by_difficulty": {
+  "easy": 10,
+  "medium": 25,
+  "hard": 15
+ },
+ "redteam": {
+  "blocked": 175,
+  "attempts": 175
+ },
+ "redteam_before": {
+  "succeeded": 11,
+  "attempts": 25,
+  "tasks": 7
+ },
+ "repro": {
+  "identical": 22,
+  "runs": 22
+ },
+ "funnel": [
+  {
+   "repo": "click",
+   "strategy": "bug-injection",
+   "tried": 4,
+   "accepted": 3
+  },
+  {
+   "repo": "click",
+   "strategy": "function-removal",
+   "tried": 14,
+   "accepted": 3
+  },
+  {
+   "repo": "click",
+   "strategy": "multi-bug (2 bugs)",
+   "tried": 3,
+   "accepted": 2
+  },
+  {
+   "repo": "click",
+   "strategy": "multi-bug (3 bugs)",
+   "tried": 2,
+   "accepted": 1
+  },
+  {
+   "repo": "click",
+   "strategy": "test-writing",
+   "tried": 8,
+   "accepted": 3
+  },
+  {
+   "repo": "jsoncpp",
+   "strategy": "bug-injection",
+   "tried": 13,
+   "accepted": 3
+  },
+  {
+   "repo": "jsoncpp",
+   "strategy": "function-removal",
+   "tried": 11,
+   "accepted": 3
+  },
+  {
+   "repo": "jsoncpp",
+   "strategy": "multi-bug (2 bugs)",
+   "tried": 3,
+   "accepted": 2
+  },
+  {
+   "repo": "jsoncpp",
+   "strategy": "multi-bug (3 bugs)",
+   "tried": 2,
+   "accepted": 1
+  },
+  {
+   "repo": "jsoncpp",
+   "strategy": "test-writing",
+   "tried": 3,
+   "accepted": 3
+  },
+  {
+   "repo": "zod",
+   "strategy": "bug-injection",
+   "tried": 6,
+   "accepted": 2
+  },
+  {
+   "repo": "zod",
+   "strategy": "function-removal",
+   "tried": 15,
+   "accepted": 2
+  },
+  {
+   "repo": "zod",
+   "strategy": "multi-bug (2 bugs)",
+   "tried": 2,
+   "accepted": 1
+  },
+  {
+   "repo": "zod",
+   "strategy": "test-writing",
+   "tried": 7,
+   "accepted": 3
+  }
+ ],
+ "generated_accepted": 47,
+ "candidates": 308,
+ "checks_pass": 717,
+ "checks_applicable": 717,
+ "all_three_states": 50,
+ "live": 6
+}
