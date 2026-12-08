@@ -261,6 +261,7 @@ was recorded on 6 Dec (2 of 2 attempts scored 0), and certification now passes
 | D | Demo video (mandatory) | shows a task being generated, the starting code scoring 0, the reference scoring 1, a wrong answer scoring 0 and the red team | Complete: https://youtu.be/BQDplBgXFk0 (3 min 44 s). Shows generation, the do-nothing agent scoring 0, the reference scoring 1 and the red team; wrong-answer rejection is shown in the generation log and the validation matrix. |
 | E | Deck in the organisers' template (mandatory) | template followed; validation matrix, red team before/after, honest limits and finals plan included | Complete: 14 slides, including the problem and a sector-by-sector breakdown. |
 | F | Submit: public repository link, video link, deck, prototype brief | submitted before 6 Dec, 11:59 PM IST | Complete: submitted on 6 Dec. |
+| G | Deployed working prototype (requested for shortlisted teams) | evaluators can use it from a link, with nothing to install | Complete: https://rohilkohli.github.io/coding-task-factory/ (source in `site/`). The live grader runs a click task's real pytest suite in the browser with the Docker grader's reward rule; each click task was checked in a headless browser before publishing (reference 1, code as given 0). The site also shows all 50 tasks with their validation records. |
 
 ### Valuable if time allows
 
