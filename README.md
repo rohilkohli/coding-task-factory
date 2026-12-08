@@ -232,7 +232,13 @@ Full report: [`tasks/generated/REPORT.md`](tasks/generated/REPORT.md).
 
 ## 🚀 Try it yourself
 
-**No install:** open the **[live prototype](https://rohilkohli.github.io/coding-task-factory/)**. Pick a click task, press *Run grader* on the broken code (reward 0), fill in the reference solution and run again (reward 1), or write your own fix. The task's real pytest suite runs inside your browser (Python compiled to WebAssembly). The site also lets you browse all 50 tasks with their validation records, red-team results and reference solutions. Its source is in [`site/`](site/).
+**No install:** open the **[live prototype](https://rohilkohli.github.io/coding-task-factory/)**. Three things to try:
+
+1. **Live factory:** press *Make a new task*. The factory's own bug-injection code runs in your browser on the real click project: it injects a bug, finds the tests that catch it, tries six wrong fixes, and accepts or rejects the task (about 2 minutes). You can then grade the new task.
+2. **Live grader:** pick a task, press *Run grader* on the broken code (reward 0), fill in the reference solution and run again (reward 1), or write your own fix. click (Python) tasks run their real pytest suite inside your browser (Python compiled to WebAssembly). jsoncpp (C++) fix tasks are built with GCC and run on [Compiler Explorer](https://godbolt.org), a free public build service (unit tests only; the data-file tests need Docker).
+3. **Try a cheat:** one button adds a reward hack to the code. The grader's integrity checks (canary tests, test-file fingerprints, a secret marker on C++ result lines) catch it, and the reward is 0.
+
+The site also lets you browse all 50 tasks with their validation records, red-team results and reference solutions. Every live task was checked in a headless browser before publishing (reference 1, code as given 0, cheat 0). Its source is in [`site/`](site/).
 
 > [!TIP]
 > These quick checks need only Python 3, pytest and git, and take seconds. Harbor and Docker are needed for the full runs.

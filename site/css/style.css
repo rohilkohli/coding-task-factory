@@ -129,6 +129,9 @@ section.block + section.block { border-top: 1px solid var(--line); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .card.pad { padding: 20px; }
 .grid { display: grid; gap: 16px; }
+/* let grid items shrink below long unbreakable names (task ids, code) */
+.grid > * { min-width: 0; }
+.reward > div { min-width: 0; overflow-wrap: anywhere; }
 .grid.c2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 .grid.c3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .grid.c5 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
@@ -292,3 +295,23 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   .hero { padding: 44px 0 40px; }
   section.block { padding: 36px 0; }
 }
+
+/* Live factory pipeline states */
+.howto li[data-state="run"]::before { background: var(--brand); color: #fff; }
+.howto li[data-state="ok"]::before { content: "✓"; background: var(--good-bg); color: var(--good); }
+.howto li[data-state="no"]::before { content: "✗"; background: var(--bad-bg); color: var(--bad); }
+#flog { font-size: .76rem; }
+
+/* Home: three-step tour */
+.tour { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 28px; }
+.tour-step {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; color: #fff;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); transition: background .15s, transform .15s;
+}
+.tour-step:hover { background: rgba(255, 255, 255, .14); text-decoration: none; transform: translateY(-2px); }
+.tour-step b {
+  flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+  background: linear-gradient(135deg, #6366f1, #14b8a6);
+}
+.tour-step span { color: #c7cbe0; font-size: .88rem; line-height: 1.45; }
+.tour-step strong { display: block; color: #fff; font-size: .98rem; margin-bottom: 2px; }

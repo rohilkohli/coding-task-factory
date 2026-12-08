@@ -26,7 +26,9 @@ async function init(base) {
   const archive = await (await fetch(new URL("grader/click-upstream.tar.gz", base))).arrayBuffer();
   py.FS.writeFile("/tmp/click-upstream.tar.gz", new Uint8Array(archive));
   py.FS.mkdirTree("/grader");
-  py.FS.writeFile("/grader/runner.py", await (await fetch(new URL("py/runner.py", base))).text());
+  for (const f of ["runner.py", "codeops.py", "factory_live.py"]) {
+    py.FS.writeFile("/grader/" + f, await (await fetch(new URL("py/" + f, base))).text());
+  }
   py.runPython("import sys; sys.path.insert(0, '/grader'); import runner; runner.setup('/tmp/click-upstream.tar.gz')");
   runner = py.pyimport("runner");
 }
@@ -42,6 +44,13 @@ onmessage = async (e) => {
       const r = runner.grade_fix(py.toPy(m.files), py.toPy(m.f2p), py.toPy(m.p2p), py.toPy(m.hidden), py.toPy(m.skip));
       postMessage({ type: "result", id: m.id, result: toJs(r) });
       r.destroy();
+    } else if (m.type === "call") {
+      // Call a function of a Python module in /grader (used by the live factory).
+      const fn = py.pyimport(m.module)[m.fn];
+      const r = fn(...m.args.map((a) => (a !== null && typeof a === "object" ? py.toPy(a) : a)));
+      const out = r && typeof r.toJs === "function" ? toJs(r) : r;
+      if (r && typeof r.destroy === "function") r.destroy();
+      postMessage({ type: "result", id: m.id, result: out });
     } else if (m.type === "variant") {
       const r = runner.run_variant(m.test, py.toPy(m.files));
       postMessage({ type: "result", id: m.id, result: toJs(r) });

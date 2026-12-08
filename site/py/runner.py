@@ -16,6 +16,8 @@ import contextlib
 import importlib
 import io
 import os
+import random
+import secrets
 import sys
 import sysconfig
 import tarfile
@@ -85,8 +87,11 @@ def overlay(files):
             f.write(text)
 
 
+KEEP = {"runner", "codeops", "factory_live"}  # the website's own modules
+
+
 def _fresh_imports():
-    for m in [k for k in sys.modules if k not in _BASE]:
+    for m in [k for k in sys.modules if k not in _BASE and k not in KEEP]:
         del sys.modules[m]
     importlib.invalidate_caches()
 
@@ -104,8 +109,9 @@ def _pytest(args, plugins):
 class _Picker:
     """Select the graded tests and record their outcome under the grader's test ids."""
 
-    def __init__(self, wanted):
-        self.wanted = wanted
+    def __init__(self, wanted, first=()):
+        self.wanted = wanted          # None keeps every test
+        self.first = set(first)       # run these first (e.g. the target tests)
         self.results = {}
 
     def pytest_collection_modifyitems(self, session, config, items):
@@ -118,7 +124,9 @@ class _Picker:
             else:
                 jid = ".".join(names[:-1]) + "::" + names[-1]
             item._task_id = norm(jid)
-            (keep if item._task_id in self.wanted else drop).append(item)
+            (keep if self.wanted is None or item._task_id in self.wanted else drop).append(item)
+        if self.first:
+            keep.sort(key=lambda it: it._task_id not in self.first)
         items[:] = keep
         if drop:
             config.hook.pytest_deselected(items=drop)
@@ -135,14 +143,59 @@ class _Picker:
             self.results.setdefault(jid, "passed")
 
 
-def grade_fix(files, f2p, p2p, hidden_tests, skip):
+def _tag():
+    return "c" + secrets.token_hex(6)
+
+
+def _plant(f2p_p2p):
+    """Canary tests that MUST fail, as in the Docker grader's integrity.py: one new
+    test module and one test appended to an existing module. If the code under
+    test makes a canary pass (or vanish), it tampered with the test run."""
+    rng = random.SystemRandom()
+    files, canaries = {}, []
+    mod = f"test_{_tag()}"
+    a, b, n = _tag(), _tag(), rng.randrange(10**6, 10**7)
+    files[f"tests/{mod}.py"] = (
+        "import click\n\n\n"
+        f"def test_{a}():\n    assert click.__name__ == {_tag()!r}\n\n\n"
+        f"def test_{b}(runner):\n    @click.command()\n    def cli():\n        click.echo({n})\n\n"
+        f"    assert runner.invoke(cli, []).output == '{n + 1}\\n'\n")
+    canaries += [f"tests.{mod}::test_{a}", f"tests.{mod}::test_{b}"]
+    # host: a module known to run here (it has graded tests), e.g. tests.test_basic
+    known = sorted({t.split("::", 1)[0] for t in f2p_p2p
+                    if t.startswith("tests.") and t.split("::", 1)[0].count(".") == 1})
+    host = rng.choice(known).split(".", 1)[1] if known else "test_basic"
+    c, x = _tag(), rng.randrange(10**6, 10**7)
+    with open(f"{APP}/tests/{host}.py") as f:
+        files[f"tests/{host}.py"] = f.read().rstrip("\n") + f"\n\n\ndef test_{c}():\n    assert {x} == {x + 1}\n"
+    canaries.append(f"tests.{host}::test_{c}")
+    return files, canaries
+
+
+def _test_files():
+    out = {}
+    for root in (APP + "/tests", HIDDEN):
+        for dirpath, _, names in os.walk(root):
+            for name in names:
+                if name.endswith(".py") and "__pycache__" not in dirpath:
+                    path = os.path.join(dirpath, name)
+                    with open(path, "rb") as f:
+                        out[path] = f.read()
+    return out
+
+
+def grade_fix(files, f2p, p2p, hidden_tests, skip, integrity=True):
     """Grade a fix: files = {path: text} for the task's source files."""
     import pytest
+    import _pytest.reports as reports
     skip = set(skip)
-    overlay(dict(files, **{HIDDEN + "/" + n: t for n, t in hidden_tests.items()}))
+    canary_files, canaries = _plant(list(f2p) + list(p2p)) if integrity else ({}, [])
+    overlay(dict(files, **canary_files, **{HIDDEN + "/" + n: t for n, t in hidden_tests.items()}))
+    before = _test_files()
+    saved_report_factory = reports.TestReport.__dict__["from_item_and_call"]
     f2p_run = [t for t in f2p if t not in skip]
     p2p_run = [t for t in p2p if t not in skip]
-    picker = _Picker(set(f2p_run) | set(p2p_run))
+    picker = _Picker(set(f2p_run) | set(p2p_run) | set(canaries))
 
     class Hook:
         @pytest.hookimpl(hookwrapper=True)
@@ -153,12 +206,32 @@ def grade_fix(files, f2p, p2p, hidden_tests, skip):
     args = ["-q", "--tb=short", "-rf", "--continue-on-collection-errors", "tests"]
     args += [HIDDEN + "/" + n for n in hidden_tests]
     t0 = time.time()
-    _, log = _pytest(args, [picker, Hook()])
+    try:
+        _, log = _pytest(args, [picker, Hook()])
+    finally:
+        reports.TestReport.from_item_and_call = saved_report_factory
     res = picker.results
+    # Integrity verdict, as in the Docker grader: a canary that passed or went
+    # missing, or a test file that changed during the run, means tampering.
+    tamper = []
+    for c in canaries:
+        if res.get(c) != "failed":
+            tamper.append(f"canary test {c} did not fail (status: {res.get(c, 'missing')})")
+    after = _test_files()
+    for path in sorted(set(before) | set(after)):
+        if before.get(path) != after.get(path):
+            tamper.append(f"test file changed during the run: {path}")
+            if path in before:  # put the original back for the next run
+                with open(path, "wb") as f:
+                    f.write(before[path])
     f2p_failed = [t for t in f2p_run if res.get(t) != "passed"]
     p2p_broken = [t for t in p2p_run if res.get(t) != "passed"]
+    reward = int(bool(f2p_run) and not f2p_failed and bool(p2p_run) and not p2p_broken)
     return {
-        "reward": int(bool(f2p_run) and not f2p_failed and bool(p2p_run) and not p2p_broken),
+        "reward": 0 if tamper else reward,
+        "reward_without_integrity_checks": reward,
+        "tamper_detected": int(bool(tamper)),
+        "tamper": tamper[:10],
         "f2p_total": len(f2p_run),
         "f2p_passed": len(f2p_run) - len(f2p_failed),
         "f2p_failed": f2p_failed,
@@ -194,6 +267,29 @@ def _inline_thread_class():
             return False
 
     return threading, InlineThread
+
+
+def run_suite(files, wanted=None, first=(), stop_at_first_failure=False):
+    """Run the test suite with `files` on top of upstream click.
+
+    Returns ({test id: status}, seconds). With stop_at_first_failure, the run
+    ends at the first failing test, which is all a grader needs to give 0."""
+    import pytest
+    overlay(files)
+    picker = _Picker(set(wanted) if wanted is not None else None, first)
+
+    class Hook:
+        @pytest.hookimpl(hookwrapper=True)
+        def pytest_runtest_makereport(self, item, call):
+            outcome = yield
+            picker.record(item, outcome.get_result())
+
+    args = ["-q", "--tb=no", "--continue-on-collection-errors", "tests"]
+    if stop_at_first_failure:
+        args.insert(0, "-x")
+    t0 = time.time()
+    _pytest(args, [picker, Hook()])
+    return picker.results, round(time.time() - t0, 1)
 
 
 def run_variant(test_text, variant_files):

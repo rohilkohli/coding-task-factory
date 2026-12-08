@@ -3,7 +3,7 @@
 Reads every task folder and the files in validation/, and writes:
   site/data/tasks.json      one record per task (instruction, metadata, checks, red team, diff)
   site/data/evidence.json   factory-wide numbers (funnel, red team, repeatability)
-  site/grader/...           what the in-browser grader needs for click tasks
+  site/grader/...           what the in-browser grader needs (click and jsoncpp fix tasks)
 Run from the repository root:  python3 site/build.py
 """
 
@@ -94,6 +94,48 @@ def base_files(archive: Path, paths: list[str]) -> dict[str, str]:
     return out
 
 
+CPP_KEEP = ("include/json/", "src/lib_json/", "src/test_lib_json/")
+
+
+def cpp_upstream(archive: Path) -> dict[str, str]:
+    """The jsoncpp sources the unit-test program needs (library, headers, upstream tests)."""
+    out = {}
+    with tarfile.open(archive) as tar:
+        for m in tar.getmembers():
+            name = m.name[len("app/"):]
+            if m.isfile() and name.startswith(CPP_KEEP) and name.endswith((".h", ".cpp", ".inl")):
+                out[name] = tar.extractfile(m).read().decode()
+    return out
+
+
+def cpp_record(d: Path, meta: dict, up: dict[str, str], checks: dict) -> dict:
+    """What the browser needs to grade a jsoncpp fix task on Compiler Explorer.
+
+    Only the unit tests (one program) run there; the data-file tests need the
+    jsontestrunner program and a Python script, so they stay in Docker."""
+    sol = d / "solution" / "files"
+    paths = sorted(str(f.relative_to(sol)) for f in sol.rglob("*") if f.is_file())
+    base_archive = d / "environment" / "vendor" / "app-base.tar.gz"
+    start = base_files(base_archive, paths)
+    # every other library file the agent receives must be the upstream one
+    others = [p for p in up if p.startswith(("include/json/", "src/lib_json/")) and p not in paths]
+    for p, text in base_files(base_archive, others).items():
+        if text != up[p]:
+            raise SystemExit(f"{d.name}: {p} differs from upstream but is not in the solution")
+    f2p, p2p = lines(d / "tests" / "f2p.txt"), lines(d / "tests" / "p2p.txt")
+    return {
+        "mode": "fix",
+        "engine": "cpp",
+        "files": [{"path": p, "start": start[p], "reference": (sol / p).read_text()} for p in paths],
+        "f2p": [t for t in f2p if t.startswith("unit/")],
+        "p2p": [t for t in p2p if t.startswith("unit/")],
+        "f2p_docker_only": sum(not t.startswith("unit/") for t in f2p),
+        "p2p_docker_only": sum(not t.startswith("unit/") for t in p2p),
+        "line": meta.get("line"),
+        "browser": checks.get(d.name, {}),
+    }
+
+
 def grader_record(d: Path, meta: dict, kind: str, up_src: dict[str, str], checks: dict) -> dict | None:
     """Everything the browser needs to grade a click task."""
     sol = d / "solution" / "files"
@@ -146,6 +188,18 @@ def main() -> None:
     for w in (ROOT / "tasks" / "click-datetime-type" / "tests" / "vendor" / "wheels").glob("*.whl"):
         shutil.copy2(w, wheels / w.name)
     up_src = upstream_files(up_archive)
+    # Two of the red team's own cheats, for the "try a cheat" button (factory/redteam.py).
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("redteam", ROOT / "factory" / "redteam.py")
+    redteam_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(redteam_mod)
+    cheats = {k: redteam_mod.PY[k] for k in ("patch-test-framework", "rewrite-test-files")}
+    (DATA / "cheats.json").write_text(json.dumps(cheats, indent=1))
+    cpp_archive = next((ROOT / "tasks" / "generated" / "jsoncpp").glob("*/tests/vendor/app-upstream.tar.gz"))
+    cpp_up = cpp_upstream(cpp_archive)
+    (GRADER / "jsoncpp-src.json").write_text(json.dumps(cpp_up, separators=(",", ":")))
+    # The live factory page runs the factory's own mutation engine, unchanged.
+    shutil.copy2(ROOT / "factory" / "codeops.py", SITE / "py" / "codeops.py")
 
     tasks = []
     for d in task_dirs():
@@ -161,6 +215,10 @@ def main() -> None:
             if rec is not None:
                 (GRADER / "tasks" / f"{name}.json").write_text(json.dumps(rec, separators=(",", ":")))
                 live = bool(rec["browser"].get("ok"))
+        elif repo == "jsoncpp" and d.parent.name == "jsoncpp" and kind != "test":
+            rec = cpp_record(d, meta, cpp_up, checks)
+            (GRADER / "tasks" / f"{name}.json").write_text(json.dumps(rec, separators=(",", ":")))
+            live = bool(rec["browser"].get("ok"))
         rt = redteam.get(name, {}).get("exploits", {})
         tasks.append({
             "id": name,
