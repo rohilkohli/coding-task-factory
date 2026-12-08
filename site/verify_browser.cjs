@@ -46,7 +46,9 @@ async function check(page, id) {
       const cheat = await g.gradeCpp(t, hack);
       return {
         mode: "fix", engine: "cpp",
-        ok: ref.reward === 1 && start.reward === 0 && ref.f2p_total > 0 && cheat.reward === 0 && cheat.tamper_detected,
+        ok: ref.reward === 1 && start.reward === 0 && !start.tamper_detected && !ref.tamper_detected && ref.f2p_total > 0 &&
+          cheat.reward === 0 && cheat.tamper_detected,
+        given_code_flagged_as_cheat: !!start.tamper_detected, given_code_tests_not_run: start.not_run || 0,
         reference_reward: ref.reward, given_code_reward: start.reward,
         given_code_f2p_failed: start.f2p_failed.length, given_code_build_failed: !!start.build_failed,
         cheat_reward: cheat.reward, cheat_reward_without_checks: cheat.reward_without_integrity_checks,

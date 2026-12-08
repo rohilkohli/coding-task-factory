@@ -63,6 +63,24 @@ def setup(archive, version="8.6.0.dev0"):
     import pytest  # noqa: F401
     from _pytest import junitxml  # noqa: F401
     _BASE = set(sys.modules)
+    _STATE.update(env=dict(os.environ), path=list(sys.path), argv=list(sys.argv))
+
+
+# Process state at setup. Python keeps running between grader runs in the
+# browser, so each run starts from this state, like a fresh Docker container
+# (code under test that leaves an environment variable behind must not change
+# the next run's results).
+_STATE = {}
+
+
+def _reset_process_state():
+    if not _STATE:
+        return
+    os.environ.clear()
+    os.environ.update(_STATE["env"])
+    sys.path[:] = _STATE["path"]
+    sys.argv[:] = _STATE["argv"]
+    os.chdir(APP)
 
 
 def overlay(files):
@@ -98,6 +116,7 @@ def _fresh_imports():
 
 def _pytest(args, plugins):
     import pytest
+    _reset_process_state()
     _fresh_imports()
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
