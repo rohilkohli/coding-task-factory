@@ -419,7 +419,7 @@
           <a href="#" id="jump">Jump there</a></p></details>
         <p class="small muted" style="margin:10px 0 0">Graded like the Docker grader: reward 1 only if all ${fmt(b.f2p_in_browser ?? t.meta.f2p_tests)} target tests pass
           and all ${fmt(b.p2p_in_browser ?? 0)} other tests still pass.
-          ${b.p2p_docker_only ? `${fmt(b.p2p_docker_only)} further tests need things a browser does not have (threads, a terminal, a pager or editor process); they run only in the Docker grader.` : ""}</p>`;
+          ${(b.p2p_docker_only || b.f2p_docker_only) ? `${fmt((b.p2p_docker_only || 0) + (b.f2p_docker_only || 0))} further tests${b.f2p_docker_only ? ` (${b.f2p_docker_only} of them target tests)` : ""} need things a browser does not have (threads, a terminal, a pager or editor process); they run only in the Docker grader.` : ""}</p>`;
     } else {
       how = `
         <h3 style="margin-bottom:10px">How to use it</h3>
@@ -551,7 +551,7 @@ def test_regression(runner):
           <div class="meter"><i class="${f2pPct < 100 ? "badfill" : ""}" style="width:${Math.max(f2pPct, 2)}%"></i></div></div>
         <div class="l"><b>Rest of the suite (pass-to-pass):</b> ${fmt(p2pOk)} / ${fmt(r.p2p_total)} still pass${r.p2p_broken.length ? `, <span style="color:var(--bad)">${r.p2p_broken.length} broken</span>` : ""}
           <div class="meter"><i class="${r.p2p_broken.length ? "badfill" : ""}" style="width:${r.p2p_total ? Math.max((100 * p2pOk) / r.p2p_total, 2) : 0}%"></i></div></div>
-        <div class="l muted small">${fmt(r.f2p_total + r.p2p_total)} tests graded in ${r.seconds} s${r.skipped_p2p ? ` · ${r.skipped_p2p} tests that need a real OS run only in Docker` : ""}.</div>
+        <div class="l muted small">${fmt(r.f2p_total + r.p2p_total)} tests graded in ${r.seconds} s${(r.skipped_p2p + r.skipped_f2p) ? ` · ${r.skipped_p2p + r.skipped_f2p} tests that need a real OS run only in Docker` : ""}.</div>
       </div>
       ${r.f2p_failed.length ? `<details><summary>Target tests still failing (${r.f2p_failed.length})</summary>${list(r.f2p_failed)}</details>` : ""}
       ${r.p2p_broken.length ? `<details><summary>Tests your change broke (${r.p2p_broken.length})</summary>${list(r.p2p_broken)}</details>` : ""}
