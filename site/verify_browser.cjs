@@ -65,10 +65,12 @@ async function check(page, id) {
       const r0 = await g.gradeFix(t, pick("reference"));
       const skip = [...r0.f2p_failed, ...r0.p2p_broken];
       t.browser = { skip };
-      const ref = await g.gradeFix(t, pick("reference"));
+      // the code as given first, then the reference, as a visitor would: state
+      // left behind by one run must not change the next run's result
       const start = await g.gradeFix(t, pick("start"));
+      const ref = await g.gradeFix(t, pick("reference"));
       return {
-        mode: "fix", ok: ref.reward === 1 && start.reward === 0 && ref.f2p_total > 0,
+        mode: "fix", ok: ref.reward === 1 && start.reward === 0 && ref.f2p_total > 0 && !start.tamper_detected,
         reference_reward: ref.reward, given_code_reward: start.reward,
         given_code_f2p_failed: start.f2p_failed.length,
         f2p_in_browser: ref.f2p_total, p2p_in_browser: ref.p2p_total,

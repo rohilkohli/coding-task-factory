@@ -1053,7 +1053,9 @@ def test_regression(runner):
           <ul class="muted" style="margin:0;padding-left:1.2em">
             <li>The live grader runs click (Python) tasks in the browser and jsoncpp (C++) fix tasks on Compiler Explorer, a free public build service (unit tests only; the data-file tests need Docker). zod (TypeScript) tasks and the C++ test-writing tasks are graded in Docker with Harbor; their records come from the factory's Harbor runs.</li>
             <li>In the browser, a few click tests that need threads, a terminal or a pager process cannot run; each task lists how many, and the Docker grader runs them all.</li>
-            <li>The browser grader is for demonstration. It does not include the Docker grader's anti-tamper layers, because it grades only the files you edit.</li>
+            <li>The browser grader has the Docker grader's canary tests and, for click, its test-file fingerprints; C++ results also carry a secret per-run marker. It has no process clean-up step, because a browser tab cannot start background processes.</li>
+            <li>Compiler Explorer is a free shared service: a C++ run takes about 15 seconds and can occasionally fail on the service's side; the page then asks you to run again.</li>
+            <li>The live factory makes click bug-injection tasks only. It runs the baseline once (the Docker pipeline runs it twice to drop flaky tests) and builds no Docker image or bug-report version.</li>
             <li>The factory uses no AI model to make tasks. An independent engineering audit was done with OpenAI Codex.</li>
           </ul>
         </div>

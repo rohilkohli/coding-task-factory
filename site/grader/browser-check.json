@@ -9,7 +9,7 @@
   "p2p_in_browser": 2518,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 17.5,
+  "seconds": 15.1,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -78,7 +78,7 @@
   "p2p_in_browser": 2518,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 18.4,
+  "seconds": 12.8,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -147,7 +147,7 @@
   "p2p_in_browser": 2547,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 20.4,
+  "seconds": 17.8,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -216,7 +216,7 @@
   "p2p_in_browser": 2547,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 19.2,
+  "seconds": 15.6,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -285,7 +285,7 @@
   "p2p_in_browser": 2512,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 18.2,
+  "seconds": 20.1,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -354,7 +354,7 @@
   "p2p_in_browser": 2512,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 18.6,
+  "seconds": 18.4,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -423,7 +423,7 @@
   "p2p_in_browser": 2509,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 16.2,
+  "seconds": 16.4,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -492,7 +492,7 @@
   "p2p_in_browser": 2519,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 16.7,
+  "seconds": 16.9,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -561,7 +561,7 @@
   "p2p_in_browser": 2542,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 17.1,
+  "seconds": 16.4,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -630,7 +630,7 @@
   "p2p_in_browser": 2544,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 18.1,
+  "seconds": 20.2,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -699,7 +699,7 @@
   "p2p_in_browser": 2516,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 17.7,
+  "seconds": 18.7,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -768,7 +768,7 @@
   "p2p_in_browser": 2516,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 19.2,
+  "seconds": 18.5,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -837,7 +837,7 @@
   "p2p_in_browser": 2503,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 17.7,
+  "seconds": 20.8,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -906,7 +906,7 @@
   "p2p_in_browser": 2503,
   "f2p_docker_only": 0,
   "p2p_docker_only": 54,
-  "seconds": 18.7,
+  "seconds": 17.8,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -975,7 +975,7 @@
   "p2p_in_browser": 2260,
   "f2p_docker_only": 1,
   "p2p_docker_only": 53,
-  "seconds": 19.1,
+  "seconds": 18.2,
   "skip": [
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
@@ -1039,14 +1039,13 @@
   "ok": true,
   "reference_reward": 1,
   "given_code_reward": 0,
-  "given_code_f2p_failed": 288,
-  "f2p_in_browser": 288,
+  "given_code_f2p_failed": 289,
+  "f2p_in_browser": 289,
   "p2p_in_browser": 2260,
-  "f2p_docker_only": 2,
+  "f2p_docker_only": 1,
   "p2p_docker_only": 53,
-  "seconds": 21,
+  "seconds": 18.5,
   "skip": [
-   "tests.test_context::test_no_state_leaks",
    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]",
    "tests.test_imports::test_light_imports",
    "tests.test_stream_lifecycle::test_invoke_with_thread_pool",
@@ -1118,7 +1117,7 @@
    "wrong_4": "failed",
    "wrong_5": "failed"
   },
-  "seconds": 7.5,
+  "seconds": 6.7,
   "checked": "2026-12-08"
  },
  "click-test-pipepager-547cd1": {
@@ -1136,7 +1135,7 @@
    "wrong_5": "failed",
    "wrong_6": "failed"
   },
-  "seconds": 10.9,
+  "seconds": 8.5,
   "checked": "2026-12-08"
  },
  "click-test-textwrapper-wrap-chunks-599ced": {
@@ -1154,7 +1153,7 @@
    "wrong_5": "failed",
    "wrong_6": "timeout"
   },
-  "seconds": 39.9,
+  "seconds": 37.6,
   "checked": "2026-12-08"
  },
  "jsoncpp-bug-fastwriter-writevalue-be51db": {

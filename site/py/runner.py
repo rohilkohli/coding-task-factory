@@ -63,7 +63,14 @@ def setup(archive, version="8.6.0.dev0"):
     import pytest  # noqa: F401
     from _pytest import junitxml  # noqa: F401
     _BASE = set(sys.modules)
-    _STATE.update(env=dict(os.environ), path=list(sys.path), argv=list(sys.argv))
+    _STATE.update(env=dict(os.environ), path=list(sys.path), argv=list(sys.argv), logging=_logging_state())
+
+
+def _logging_state():
+    import logging
+    loggers = {name: (lg.level, lg.disabled, lg.propagate, list(lg.handlers))
+               for name, lg in logging.Logger.manager.loggerDict.items() if isinstance(lg, logging.Logger)}
+    return {"root": (logging.root.level, list(logging.root.handlers)), "loggers": loggers}
 
 
 # Process state at setup. Python keeps running between grader runs in the
@@ -81,6 +88,22 @@ def _reset_process_state():
     sys.path[:] = _STATE["path"]
     sys.argv[:] = _STATE["argv"]
     os.chdir(APP)
+    # logging is global too (click's own tests check logger levels)
+    import logging
+    saved = _STATE["logging"]
+    manager = logging.Logger.manager
+    for name in list(manager.loggerDict):
+        if name not in saved["loggers"]:
+            del manager.loggerDict[name]
+    for name, (level, disabled, propagate, handlers) in saved["loggers"].items():
+        lg = manager.loggerDict.get(name)
+        if isinstance(lg, logging.Logger):
+            lg.level, lg.disabled, lg.propagate = level, disabled, propagate
+            lg.handlers[:] = handlers
+    logging.root.level = saved["root"][0]
+    logging.root.handlers[:] = saved["root"][1]
+    logging.disable(logging.NOTSET)
+    manager._clear_cache()
 
 
 def overlay(files):
